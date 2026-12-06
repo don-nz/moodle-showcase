@@ -77,6 +77,8 @@ ufw --force enable
 
 echo "== cloudflared"
 curl -fsSL -o /usr/share/keyrings/cloudflare-main.gpg https://pkg.cloudflare.com/cloudflare-main.gpg
+# Cloudflare's own install instructions add cloudflared.list; one source is enough.
+rm -f /etc/apt/sources.list.d/cloudflared.list
 cat > /etc/apt/sources.list.d/cloudflared.sources <<'EOF'
 Types: deb
 URIs: https://pkg.cloudflare.com/cloudflared

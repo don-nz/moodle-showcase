@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase style preview</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="showcase-theme.css">
+<style>
+  /* preview-only: sample circuit colours (the real ones come from quiz-common.css) */
+  :root { --v: #dc2626; --i: #16a34a; --r: #be185d; --c: #1d4ed8; }
+  body.dark-theme { --v: #ff6b6b; --i: #39ff14; --r: #00e5ff; --c: #3d7dff; }
+
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font-body); font-size: var(--font-body-size, 1rem); color: var(--colour-text); background: var(--colour-bg);
+    background-image: linear-gradient(var(--colour-grid) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--colour-grid) 1px, transparent 1px);
+    background-size: 24px 24px; line-height: 1.6; transition: background .3s, color .3s;
+  }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--colour-text-strong); line-height: 1.2; font-variant-numeric: lining-nums; }
+  .toggles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .confuse { font-size: 1.6rem; letter-spacing: .08em; margin: .4rem 0; }
+  h1 { font-weight: 800; font-size: 2rem; }
+  h2 { font-weight: 700; font-size: 1.35rem; margin-bottom: .6rem; }
+  h3 { font-weight: 700; font-size: 1.05rem; }
+
+  header { background: var(--header-gradient); color: #fff; padding: 28px 32px 34px; position: relative; overflow: hidden; }
+  header h1 { color: #fff; }
+  header p { opacity: .9; }
+  header .circle { position: absolute; border-radius: 50%; background: rgba(213, 241, 251, .14); }
+  .mark { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-family: var(--font-display); font-weight: 700; letter-spacing: .04em; }
+  .bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; position: relative; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 24px; }
+  .card { background: var(--colour-panel); border: 1px solid var(--colour-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 24px; }
+
+  .btn { font: 600 .95rem var(--font-body); border-radius: var(--radius-pill); padding: 9px 20px; cursor: pointer; border: 2px solid var(--colour-ui-primary); }
+  .btn.primary { background: var(--colour-ui-primary); color: var(--colour-on-primary); box-shadow: var(--glow); }
+  .btn.ghost { background: transparent; color: var(--colour-ui-primary); }
+  .toggle { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: var(--radius-pill); padding: 6px 14px; font: 500 .85rem var(--font-body); cursor: pointer; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  .sw { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--colour-border); font-size: .78rem; }
+  .sw div { height: 56px; }
+  .sw p { padding: 6px 8px; }
+  .sw code { font-family: var(--font-mono); color: var(--colour-label); }
+
+  .progress { height: 8px; border-radius: 99px; background: var(--colour-tint); overflow: hidden; margin: 6px 0 18px; }
+  .progress span { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, var(--colour-ui-primary), var(--colour-ui-accent)); box-shadow: var(--glow); }
+  .meta { display: flex; justify-content: space-between; font-size: .85rem; color: var(--colour-label); }
+  .q { display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: start; }
+  .q h3 { font-family: var(--font-body); font-weight: 700; font-size: 1.1rem; line-height: 1.4; }
+  .q svg { width: 100%; background: var(--colour-tint); border-radius: var(--radius-sm); }
+  .opts { display: grid; gap: 10px; margin-top: 14px; }
+  .opt { text-align: left; font: 500 .95rem var(--font-body); color: var(--colour-text); background: var(--colour-panel); border: 1.5px solid var(--colour-border); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .opt.right { border-color: var(--colour-ui-correct); background: rgba(var(--colour-ui-correct-rgb), .10); }
+  .opt.wrong { border-color: var(--colour-ui-wrong); background: rgba(var(--colour-ui-wrong-rgb), .10); }
+  .working { margin-top: 18px; border-left: 4px solid var(--colour-ui-accent); background: var(--colour-tint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 12px 16px; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; }
+  .frac span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
+  .mono { font-family: var(--font-mono); }
+  .v { color: var(--v); font-weight: 600; } .i { color: var(--i); font-weight: 600; } .r { color: var(--r); font-weight: 600; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 720px) { .q { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="circle" style="width:260px;height:260px;right:-70px;top:-110px"></span>
+  <span class="circle" style="width:120px;height:120px;right:180px;bottom:-60px"></span>
+  <div class="bar">
+    <div>
+      <div class="mark">
+        <svg height="30" viewBox="0 0 1230 534" role="img" aria-label="AHT"><path fill="var(--logo-a)" d="M294,10 10,524 115,524 188,391 359,391 404,300 241,300 342,117 423,263 473,163 388,10Z M554,311 506,408 570,524 598,524 634,451Z"/><path fill="var(--logo-h)" d="M576,10 322,524 420,524 531,303 706,303 599,524 698,524 862,195 895,124 798,124 751,213 577,213 674,10Z"/><path fill="var(--logo-t)" d="M831,55 810,102 968,102 759,524 861,524 1071,102 1174,102 1220,10 853,10Z"/></svg>
+        Electronics Showcase
+      </div>
+      <h1>Power Amp Fault Finding</h1>
+      <p>UEEEC0066 · Amplifier Configurations</p>
+    </div>
+    <div class="toggles">
+      <button class="toggle" onclick="document.body.classList.toggle('dark-theme')">◐ Light / Night</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="meta"><span>Question 4 of 10</span><span class="mono">Score 3 / 3</span></div>
+    <div class="progress"><span></span></div>
+    <div class="q">
+      <div>
+        <h3>The emitter resistor R<sub>E</sub> in this stage has gone open circuit. What happens to the collector voltage?</h3>
+        <div class="opts">
+          <button class="opt">It falls to about 0.6 V</button>
+          <button class="opt right">✓ It rises to V<sub>CC</sub></button>
+          <button class="opt wrong">✗ It stays the same</button>
+          <button class="opt">It swings negative</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 260 200" role="img" aria-label="Common emitter stage">
+        <g fill="none" stroke="var(--colour-text)" stroke-width="2">
+          <path d="M150 20 V50"/><rect x="142" y="50" width="16" height="36" stroke="var(--r)"/><path d="M150 86 V104"/>
+          <path d="M120 104 V136 M120 112 L150 104 M120 128 L150 136"/><path d="M70 120 H120"/>
+          <path d="M150 136 V150"/><rect x="142" y="150" width="16" height="30" stroke="var(--r)" stroke-dasharray="4 3"/>
+          <path d="M60 20 H200"/>
+        </g>
+        <text x="206" y="24" font-family="Share Tech Mono" font-size="13" fill="var(--v)">+12 V</text>
+        <text x="164" y="72" font-family="Share Tech Mono" font-size="13" fill="var(--r)">R</text>
+        <text x="164" y="170" font-family="Share Tech Mono" font-size="13" fill="var(--r)">R</text>
+        <text x="174" y="174" font-family="Share Tech Mono" font-size="9" fill="var(--r)">E</text>
+      </svg>
+    </div>
+    <div class="working">
+      <h3>Worked solution</h3>
+      <p>With R<sub>E</sub> open, no <span class="i">emitter current</span> flows, so <span class="i">I<sub>C</sub></span> = 0 and nothing drops across the collector resistor:</p>
+      <p class="mono" style="margin-top:6px">V<sub>C</sub> = <span class="v">V<sub>CC</sub></span> − <span class="i">I<sub>C</sub></span>·<span class="r">R<sub>C</sub></span> = <span class="v">12 V</span> − 0 = <span class="v">12 V</span>
+      &nbsp;&nbsp; (normal gain ≈ <span class="frac"><span class="r">R<sub>C</sub></span><span class="r">R<sub>E</sub></span></span>)</p>
+    </div>
+    <div class="row" style="margin-top:18px"><button class="btn primary">Next question</button><button class="btn ghost">Restart</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Logo</h2>
+    <div class="row" style="gap:24px">
+      <div style="background:var(--colour-panel);padding:18px 24px;border:1px solid var(--colour-border);border-radius:var(--radius-sm)"><svg height="70" viewBox="0 0 1230 534" role="img" aria-label="AHT"><path fill="var(--logo-a)" d="M294,10 10,524 115,524 188,391 359,391 404,300 241,300 342,117 423,263 473,163 388,10Z M554,311 506,408 570,524 598,524 634,451Z"/><path fill="var(--logo-h)" d="M576,10 322,524 420,524 531,303 706,303 599,524 698,524 862,195 895,124 798,124 751,213 577,213 674,10Z"/><path fill="var(--logo-t)" d="M831,55 810,102 968,102 759,524 861,524 1071,102 1174,102 1220,10 853,10Z"/></svg></div>
+      <div style="background:#071326;padding:18px 24px;border-radius:var(--radius-sm);--logo-a:#57fd75;--logo-h:#0ab9e2;--logo-t:#3288dd"><svg height="70" viewBox="0 0 1230 534" role="img" aria-label="AHT"><path fill="var(--logo-a)" d="M294,10 10,524 115,524 188,391 359,391 404,300 241,300 342,117 423,263 473,163 388,10Z M554,311 506,408 570,524 598,524 634,451Z"/><path fill="var(--logo-h)" d="M576,10 322,524 420,524 531,303 706,303 599,524 698,524 862,195 895,124 798,124 751,213 577,213 674,10Z"/><path fill="var(--logo-t)" d="M831,55 810,102 968,102 759,524 861,524 1071,102 1174,102 1220,10 853,10Z"/></svg></div>
+      <div style="background:#fff;padding:10px;border:1px solid var(--colour-border);border-radius:var(--radius-sm);--logo-a:#15803d;--logo-h:#0a7ea4;--logo-t:#0443a8"><svg height="24" viewBox="0 0 1230 534" role="img" aria-label="AHT"><path fill="var(--logo-a)" d="M294,10 10,524 115,524 188,391 359,391 404,300 241,300 342,117 423,263 473,163 388,10Z M554,311 506,408 570,524 598,524 634,451Z"/><path fill="var(--logo-h)" d="M576,10 322,524 420,524 531,303 706,303 599,524 698,524 862,195 895,124 798,124 751,213 577,213 674,10Z"/><path fill="var(--logo-t)" d="M831,55 810,102 968,102 759,524 861,524 1071,102 1174,102 1220,10 853,10Z"/></svg></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Palette</h2>
+    <div class="swatches">
+      <div class="sw"><div style="background:#071326"></div><p>Obsidian<br><code>#071326</code></p></div>
+      <div class="sw"><div style="background:#0a2a5c"></div><p>Navy<br><code>#0a2a5c</code></p></div>
+      <div class="sw"><div style="background:#0443a8"></div><p>Brand blue<br><code>#0443a8</code></p></div>
+      <div class="sw"><div style="background:#3288dd"></div><p>Sky<br><code>#3288dd</code></p></div>
+      <div class="sw"><div style="background:#0ab9e2"></div><p>Cyan<br><code>#0ab9e2</code></p></div>
+      <div class="sw"><div style="background:#59bebc"></div><p>Teal<br><code>#59bebc</code></p></div>
+      <div class="sw"><div style="background:#57fd75"></div><p>Signal green<br><code>#57fd75</code></p></div>
+      <div class="sw"><div style="background:#d5f1fb"></div><p>Mist<br><code>#d5f1fb</code></p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Type</h2>
+    <h1 style="font-size:1.6rem">Raleway ExtraBold: page titles</h1>
+    <h3 style="margin:.4rem 0">Raleway Bold: section and question headings</h3>
+    <p><strong>Atkinson Hyperlegible Next</strong>: body text, questions, options and explanations. Chosen because I, l and 1 (and O and 0) can never be confused.</p>
+    <p class="confuse">Il1 | O0 | I<sub>C</sub> l<sub>C</sub> | rn m | 6 b</p>
+    <p>Check: capital I (current) against lower-case l and the digit 1. Can a student tell I<sub>C</sub> = 1.2 mA from l = 1.2 m at a glance?</p>
+    <p class="mono" style="margin-top:.4rem">Share Tech Mono: readouts, meters, scores: 12.0 V · 4.7 kΩ · 2.55 mA</p>
+  </section>
+</main>
+</body>
+</html>

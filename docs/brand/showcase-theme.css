@@ -1,0 +1,111 @@
+/*
+  Showcase theme: the AHT brand applied to the quiz pages.
+
+  It uses the same variable names as the content repo's tools/college/theme.css, so it
+  can later become a second theme for build_college.py. It only sets the page chrome:
+  surfaces, text, buttons, feedback and fonts. The circuit colours (resistor, current,
+  voltage…) stay in quiz-common.css, because they carry meaning, not brand.
+
+  Light ("Clean") is the default: an ice-white canvas, slate text, navy and cobalt.
+  Dark ("Night") is a calmer version of the site's cyberpunk style: obsidian navy,
+  a faint grid, and the brand cyan and green as glows.
+
+  Based on Gemini's option 2, with fixes: a darker "correct" green so it passes as
+  text on white, the brand cyan in place of #00b4d8, and the -rgb values the quiz
+  pages need for their see-through highlights.
+
+  See docs/brand/style-guide.md for the rules behind each value.
+*/
+
+:root {
+  /* brand anchors */
+  --brand-obsidian: #071326;
+  --brand-navy: #0a2a5c;
+  --brand-blue: #0443a8;
+  --brand-sky: #3288dd;
+  --brand-cyan: #0ab9e2;
+  --brand-teal: #59bebc;
+  --brand-green: #57fd75;
+  --brand-mist: #d5f1fb;
+
+  /* type */
+  --font-display: 'Raleway', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+  --font-body-size: 1.05rem;     /* Atkinson runs small; this matches Poppins' visual size */
+  --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+
+  /* shape and depth */
+  --radius-sm: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 20px rgba(7, 19, 38, 0.06);
+  --glow: 0 2px 10px rgba(4, 67, 168, 0.22);
+
+  /* surfaces and text */
+  --colour-bg: #f6f9fc;
+  --colour-panel: #ffffff;
+  --colour-tint: #eef5fb;
+  --colour-border: #d8e3ef;
+  --colour-grid: rgba(4, 67, 168, 0.05);
+
+  --colour-text: #1e293b;
+  --colour-text-strong: #0a2a5c;
+  --colour-label: #475569;
+  --colour-label-rgb: 71, 85, 105;
+
+  /* brand and interactive */
+  --header-gradient: linear-gradient(135deg, #071326 0%, #0a2a5c 45%, #0443a8 100%);
+  --colour-ui-primary: #0443a8;
+  --colour-ui-primary-rgb: 4, 67, 168;
+  --colour-on-primary: #ffffff;
+  --colour-ui-accent: #0ab9e2;     /* decoration only on light: bars, progress, never text */
+
+  /* logo letters: green, cyan, blue from left to right */
+  --logo-a: #15803d;
+  --logo-h: #0a7ea4;
+  --logo-t: #0443a8;
+
+  /* quiz feedback (all pass AA as text on white) */
+  --colour-ui-correct: #15803d;
+  --colour-ui-correct-rgb: 21, 128, 61;
+  --colour-ui-wrong: #dc2626;
+  --colour-ui-wrong-rgb: 220, 38, 38;
+}
+
+/* the header is dark in both modes, so the logo always uses its bright colours there */
+body.dark-theme,
+header {
+  --logo-a: #57fd75;
+  --logo-h: #0ab9e2;
+  --logo-t: #3288dd;
+}
+
+body.dark-theme {
+  --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.55);
+  --glow: 0 0 14px rgba(10, 185, 226, 0.35);
+
+  /* surfaces and text */
+  --colour-bg: #071326;
+  --colour-panel: #0d1e3a;
+  --colour-tint: #132a4f;
+  --colour-border: #1e3a66;
+  --colour-grid: rgba(213, 241, 251, 0.04);
+
+  --colour-text: #e2e8f0;
+  --colour-text-strong: #ffffff;
+  --colour-label: #94a3b8;
+  --colour-label-rgb: 148, 163, 184;
+
+  /* brand and interactive */
+  --header-gradient: linear-gradient(135deg, #040b17 0%, #071326 55%, #0443a8 100%);
+  --colour-ui-primary: #0ab9e2;
+  --colour-ui-primary-rgb: 10, 185, 226;
+  --colour-on-primary: #071326;
+  --colour-ui-accent: #38bdf8;
+
+  /* quiz feedback */
+  --colour-ui-correct: #57fd75;
+  --colour-ui-correct-rgb: 87, 253, 117;
+  --colour-ui-wrong: #ff6b6b;
+  --colour-ui-wrong-rgb: 255, 107, 107;
+}
