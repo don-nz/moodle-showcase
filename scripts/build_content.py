@@ -4,7 +4,8 @@
     python3 scripts/build_content.py [--content-repo PATH] [--ref REF | --working-tree]
 
 For every quiz in content/manifest.json this runs the content repo's own
-tools/build_college.py (which makes a self-contained single-file copy), then
+tools/build_college.py --theme showcase (which makes a self-contained single-file copy
+in the AHT brand, with the site's own circuit colours), then
 copies the result to content/built/<id>.html. Quizzes are never edited here:
 change them in the content repo and run this again.
 
@@ -26,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "content" / "manifest.json"
 BUILT = ROOT / "content" / "built"
+# the AHT showcase look (docs/brand/); the content repo's build_college.py also has "tafe"
+THEME = "showcase"
 
 
 def main() -> int:
@@ -84,7 +87,7 @@ def build(quizzes, src_root: Path, out: Path) -> None:
 
     for q in quizzes:
         src = src_root / q["source"]
-        subprocess.run([sys.executable, str(builder), str(src), "--out", str(out)], check=True, cwd=src_root,
+        subprocess.run([sys.executable, str(builder), str(src), "--out", str(out), "--theme", THEME], check=True, cwd=src_root,
                        stdout=subprocess.DEVNULL)
         built = out / (src.stem + "_college.html")
         dest = BUILT / f"{q['id']}.html"

@@ -167,6 +167,25 @@ because both servers now use public addresses.
 3. Enrol everyone under **Participants → Enrol users**: teachers as **Teacher** in their own
    subject's course, and the test student as **Student** in both.
 
+## 8a. Brand the Moodle site
+
+This gives Moodle the showcase look from [brand/style-guide.md](brand/style-guide.md).
+
+1. **Colours, fonts and top bar** (from the laptop, using the server's SSH alias):
+   ```
+   scp deploy/moodle-theme.sh aht-moodle:
+   ssh -t aht-moodle 'sudo bash moodle-theme.sh'
+   ```
+   It saves the current settings to `/root/moodle-theme-backup-<time>.txt` first, so the
+   change can be undone.
+2. **Logos:** in **Site administration → Appearance → Logos**, upload from `docs/brand/`:
+   - **Logo:** `aht-logo-light.png` (shown on the white login card).
+   - **Compact logo:** `aht-logo-dark.png` (shown in the dark top bar).
+   - **Favicon:** `favicon.ico`.
+3. **Site name:** in **Site administration → General → Site home settings**, set the full
+   name, for example "AHT Electronics Showcase", and a short name, for example "AHT Showcase".
+4. Reload with **Ctrl+Shift+R** and check the login page, the dashboard and a course page.
+
 ## 9. Test from outside
 
 On your phone with Wi-Fi off:

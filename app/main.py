@@ -17,8 +17,13 @@ from .lti import SCOPE_SCORE, DeepLinkRequest, LtiError, LtiTool
 
 # Added to every served page. Inside Moodle the course page is the menu, so the
 # page's own "← All exercises / All simulators / Menu" link is hidden.
+# Inside Moodle the quiz sits in an iframe below Moodle's own header, so on wider frames it is
+# scaled to 80% so the circuit and the question fit side by side without zooming the whole browser.
+# Narrow frames (phones) keep full size. CSS zoom works in Chrome, Edge, Safari and Firefox 126+.
+QUIZ_ZOOM = 0.8
 MOODLE_STYLE = ("<style>.back-link { display: none !important; } "
-                ".card-top-bar { justify-content: flex-end; }</style>\n")
+                ".card-top-bar { justify-content: flex-end; } "
+                f"@media (min-width: 900px) {{ html {{ zoom: {QUIZ_ZOOM}; }} }}</style>\n")
 
 SCORE_TOKEN_HOURS = 6
 PICKER_TOKEN_MINUTES = 30

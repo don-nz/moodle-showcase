@@ -358,3 +358,4 @@ def test_served_pages_hide_the_back_link(env):
         r = launch(client, moodle, **{CLAIM + "custom": {"quiz": quiz}})
         head = r.text[:r.text.index("</head>")]
         assert ".back-link { display: none !important; }" in head
+        assert "zoom: 0.8" in head

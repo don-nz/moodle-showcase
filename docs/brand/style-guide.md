@@ -80,7 +80,8 @@ The numbers are contrast ratios. WCAG AA needs 4.5 for body text and 3 for large
 - **Files:**
   - [aht-logo-dark.svg](aht-logo-dark.svg): for dark backgrounds and the header.
   - [aht-logo-light.svg](aht-logo-light.svg): for white backgrounds.
-  - When the logo is placed inline in a page, its colours come from `--logo-a`, `--logo-h` and `--logo-t` in the theme.
+  - [aht-logo-dark.png](aht-logo-dark.png) and [aht-logo-light.png](aht-logo-light.png): transparent PNGs, 240 px high, for Moodle and anywhere SVG is not accepted.
+  - The files use fixed colours. When the logo is placed inline in a page, give its paths `fill="var(--logo-a)"` and so on, and the theme sets the colours.
 - **Colours:**
   - **Dark backgrounds:** green `#57fd75`, cyan `#0ab9e2`, sky `#3288dd`.
   - **Light backgrounds:** green `#15803d`, teal-blue `#0a7ea4`, brand blue `#0443a8`. Gemini's light version used cyan for the T, which is too faint on white (2.3).
