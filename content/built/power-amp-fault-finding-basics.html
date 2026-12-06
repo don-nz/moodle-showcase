@@ -5,31 +5,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Power Amplifier Fault-Finding Knowledge Quiz</title>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071326'/%3E%3Cg transform='translate(5 18) scale(0.0442)'%3E%3Cpath fill='%2357fd75' d='M294,10 10,524 115,524 188,391 359,391 404,300 241,300 342,117 423,263 473,163 388,10Z'/%3E%3Cpath fill='%230ab9e2' d='M576,10 322,524 420,524 531,303 706,303 599,524 698,524 862,195 895,124 798,124 751,213 577,213 674,10Z'/%3E%3Cpath fill='%233288dd' d='M831,55 810,102 968,102 759,524 861,524 1071,102 1174,102 1220,10 853,10Z'/%3E%3C/g%3E%3C/svg%3E">
   <style>
 /* ══════════════════════════════════════════════════════════════════════
    Cert III — shared stylesheet for interactive quiz pages.
 
    Theme system: every colour/font/radius/shadow is a CSS custom property,
-   defined once for dark (the default — the original cyberpunk look, values
-   unchanged) and once more under :root[data-theme="light"] (a generic
-   "clean institutional" look — NOT modelled on any specific real
-   institution's brand). Toggling data-theme on <html> switches themes;
+   defined once for dark ("Night": obsidian navy, brand cyan and green)
+   and once more under body:not(.dark-theme) ("Clean": ice white,
+   navy and cobalt). Both follow the AHT brand (moodle-showcase repo,
+   docs/brand/style-guide.md); circuit/quantity colours are not brand and
+   kept their original values. The pre-brand cyberpunk look is in v1/. Toggling data-theme on <html> switches themes;
    no other selector in this file should ever hardcode a colour, font-family,
    border-radius or shadow value directly — add a variable instead.
    ══════════════════════════════════════════════════════════════════════ */
 
 :root {
     /* ---- surfaces & text ---- */
-    --colour-bg: #0f172a;
-    --colour-panel: #121824;
-    --colour-border: #1e2d4a;
+    --colour-bg: #071326;
+    --colour-panel: #0d1e3a;
+    --colour-border: #1e3a66;
     --colour-text: #e2e8f0;
-    --colour-text-strong: #d0e4f0;
-    --colour-label: #5a7a9a;
-    --colour-label-rgb: 90, 122, 154;
-    --colour-grid: rgba(0, 229, 255, 0.06);
+    --colour-text-strong: #ffffff;
+    --colour-label: #94a3b8;
+    --colour-label-rgb: 148, 163, 184;
+    --colour-grid: rgba(213, 241, 251, 0.04);
     /* highlighter-marker fill behind revealed values on the circuit walkthroughs (see addRevealHighlight) */
     --colour-highlight: rgba(255, 214, 0, 0.20);
     /* resistor-network grouping colours (R1,2,3 / R5,6,7 …) used by the resistor walkthroughs and quizzes */
@@ -41,12 +42,12 @@
     --colour-resistor-total: #00ffff;
 
     /* ---- UI accent / feedback colours ---- */
-    --colour-ui-primary: #00e5ff;
-    --colour-ui-primary-rgb: 0, 229, 255;
-    --colour-ui-correct: #00ff99;
-    --colour-ui-correct-rgb: 0, 255, 153;
-    --colour-ui-wrong: #ff3d9a;
-    --colour-ui-wrong-rgb: 255, 61, 154;
+    --colour-ui-primary: #0ab9e2;
+    --colour-ui-primary-rgb: 10, 185, 226;
+    --colour-ui-correct: #57fd75;
+    --colour-ui-correct-rgb: 87, 253, 117;
+    --colour-ui-wrong: #ff6b6b;
+    --colour-ui-wrong-rgb: 255, 107, 107;
     --colour-ui-restart: #ff6b35;
     --colour-ui-restart-rgb: 255, 107, 53;
     --colour-ui-summary: #a78bfa;
@@ -80,6 +81,8 @@
     --colour-disk-face: #cbd5e1;
     --colour-capacitor: #3d7dff;
     --colour-capacitor-labels: #3d7dff;
+    --colour-inductor: #2dd4bf;
+    --colour-inductor-labels: #2dd4bf;
     --colour-current: #39ff14;
     /* Animated current-FLOW lines (e.g. bjt_fault_current_flow.html) — a
        separate token from --colour-current on purpose: that one is also
@@ -102,6 +105,9 @@
     --colour-red: #ff3333;
     --colour-resistor: #00e5ff;
     --colour-resistor-labels: #e436de;
+    /* Fuses: body AND element in silver, so the element reads as part of the fuse, not a wire through a resistor */
+    --colour-fuse: #cbd5e1;
+    --colour-fuse-labels: #cbd5e1;
     /* Meter "ghost" — the arrow + change shown beside a meter that has moved from its healthy value.
        Up reads as "in the black" (the theme's strongest text colour), down as "in the red". */
     --colour-ghost-up: var(--colour-text-strong);
@@ -134,42 +140,36 @@
 
     /* ---- fonts ---- */
     --font-mono: 'Share Tech Mono', monospace;
-    --font-display: 'Orbitron', sans-serif;
-    --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    /* AHT brand: Atkinson Hyperlegible for anything read closely (I, l and 1 never look alike),
+       Raleway for true headings only (--font-heading), Share Tech Mono for readouts */
+    --font-display: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+    --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+    --font-heading: 'Raleway', 'Segoe UI', Arial, sans-serif;
 
     /* ---- radii & card shadow ---- */
-    --radius-lg: 4px;
-    --radius-sm: 3px;
-    --shadow-card: none;
+    --radius-lg: 14px;
+    --radius-sm: 8px;
+    --radius-pill: 999px;
+    --shadow-card: 0 8px 30px rgba(0, 0, 0, .45);
 
     /* ---- glows (neon text/box-shadows — dark-theme-only effects) ---- */
     --glow-header: none;
-    --glow-transfer-title: 0 0 16px rgba(0, 229, 255, .5);
-    --glow-menu-link: 0 0 5px rgba(0, 229, 255, .35);
-    --glow-menu-link-hover: 0 0 8px rgba(0, 255, 153, .45);
-    --glow-progress-active: 0 0 6px rgba(0, 229, 255, .6);
-    --glow-modal: 0 0 60px rgba(0, 229, 255, .08);
-    --glow-match-pool-weak: 0 0 10px rgba(0, 229, 255, .35);
-    --glow-match-pool-strong: 0 0 20px rgba(0, 229, 255, .7);
-    --glow-match-title-weak: 0 0 10px rgba(0, 229, 255, .45);
-    --glow-match-title-strong: 0 0 18px rgba(0, 229, 255, .8);
+    --glow-transfer-title: 0 0 16px rgba(10, 185, 226, .5);
+    --glow-menu-link: 0 0 5px rgba(10, 185, 226, .35);
+    --glow-menu-link-hover: 0 0 8px rgba(87, 253, 117, .45);
+    --glow-progress-active: 0 0 6px rgba(10, 185, 226, .6);
+    --glow-modal: 0 0 60px rgba(10, 185, 226, .08);
+    --glow-match-pool-weak: 0 0 10px rgba(10, 185, 226, .35);
+    --glow-match-pool-strong: 0 0 20px rgba(10, 185, 226, .7);
+    --glow-match-title-weak: 0 0 10px rgba(10, 185, 226, .45);
+    --glow-match-title-strong: 0 0 18px rgba(10, 185, 226, .8);
     --glow-slider-thumb: 0 0 8px rgba(255, 255, 255, .8);
     --glow-slider-thumb-active: 0 0 12px var(--colour-bjt), 0 0 24px rgba(255, 180, 84, .4);
 }
 
-/* ── Light theme — generic "clean institutional" look, deliberately not
-   modelled on any specific real institution's brand. Blue is used as the
-   primary accent precisely because it carries no single-institution
-   association (unlike, say, a specific red used by a real RTO). ── */
-:root[data-theme="light"] {
-    --colour-bg: #f1f5f9;
-    --colour-panel: #f1f5f9;
-    --colour-border: #e2e8f0;
-    --colour-text: #1e293b;
-    --colour-text-strong: #0f172a;
-    --colour-label: #64748b;
-    --colour-label-rgb: 100, 116, 139;
-    --colour-grid: transparent;
+/* ── Light theme ("Clean") — AHT brand chrome; circuit colours are the
+   site's own darker set for white backgrounds. ── */
+body:not(.dark-theme) {
     --colour-highlight: rgba(255, 235, 59, 0.40);
     --colour-resistor-combo1: #a606a0;
     --colour-resistor-combo2: #a68b00;
@@ -178,28 +178,18 @@
     --colour-resistor-combo5: #6d28d9;
     --colour-resistor-total: #0e7490;
 
-    --colour-ui-primary: #2563eb;
-    --colour-ui-primary-rgb: 37, 99, 235;
-    --colour-ui-correct: #16a34a;
-    --colour-ui-correct-rgb: 22, 163, 74;
-    --colour-ui-wrong: #dc2626;
-    --colour-ui-wrong-rgb: 220, 38, 38;
     --colour-ui-restart: #d97706;
     --colour-ui-restart-rgb: 217, 119, 6;
     --colour-ui-summary: #7c3aed;
     --colour-ui-summary-rgb: 124, 58, 237;
 
     --colour-ammeter-fill: #f0fdf4;
-    --colour-bjt: #b45309;
     --colour-bjt-rgb: 180, 83, 9;
     --colour-bjt-labels: #b45309;
-    --colour-switch: #0369a1;
     --colour-switch-labels: #0369a1;
-    --colour-dff: #0d80c3;
     --colour-dff-rgb: 14, 131, 199;
     --colour-dff-labels: #0e83c7;
 
-    --colour-jfet: #7e22ce;
     --colour-jfet-rgb: 126, 34, 206;
     --colour-jfet-labels: #7e22ce;
     --colour-mosfet: #228451;
@@ -208,6 +198,8 @@
     --colour-disk-face: #ffffff;
     --colour-capacitor: #1d4ed8;
     --colour-capacitor-labels: #1d4ed8;
+    --colour-inductor: #0f766e;
+    --colour-inductor-labels: #0f766e;
     --colour-current: #16a34a;
     --colour-flow: #0afcb0;
     --colour-diode: #c2410c;
@@ -223,6 +215,8 @@
     --colour-red: #dc2626;
     --colour-resistor: #0284c7;
     --colour-resistor-labels: #a21caf;
+    --colour-fuse: #475569;
+    --colour-fuse-labels: #475569;
     --colour-impedance-labels: #be185d;
     --colour-f1-labels: #0f766e;
     --colour-f2-labels: #4d7c0f;
@@ -236,19 +230,10 @@
     --colour-supply: #b91c1c;
     --colour-vce: #c2410c;
     --colour-voltage-label: #dc2626;
-    --colour-input-a: #4338ca;
-    --colour-input-b: #0f766e;
     --colour-input-c: #4d7c0f;
-    --colour-output-z: #0d5bf7;
     --colour-up: #b91c1c;
 
-    --font-mono: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-    --radius-lg: 8px;
-    --radius-sm: 6px;
-    --shadow-card: 0 4px 12px rgba(0, 0, 0, .05);
 
     --glow-header: none;
     --glow-transfer-title: none;
@@ -327,13 +312,24 @@ header {
 }
 
 header h1 {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 4vw, 2.2rem);
-    font-weight: 900;
-    letter-spacing: .12em;
-    color: var(--colour-ui-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: 0;
+    font-variant-numeric: lining-nums;   /* Raleway's default numbers drop below the line */
+    color: var(--colour-text-strong);
     text-shadow: var(--glow-header);
-    text-transform: uppercase;
+    text-transform: none;
+}
+
+header h1::after {   /* short brand bar under the page title */
+    content: '';
+    display: block;
+    width: 3.5rem;
+    height: 4px;
+    margin: .55rem auto 0;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #0443a8, #0ab9e2);
 }
 
 header p {
@@ -390,7 +386,7 @@ header p {
 
 /* Light mode's rgba-tinted panel reads as a muddy grey box against the
    diagram fill — swap it for a crisp, purpose-built off-white instead. */
-:root[data-theme="light"] .circuit-panel {
+body:not(.dark-theme) .circuit-panel {
     background: #f8fafc;
     border-color: #e2e8f0;
 }
@@ -404,16 +400,16 @@ header p {
 /* Thin cyan traces that read crisply on a dark background wash out on
    light canvases — bump every diagram stroke ~25-30% heavier in light
    mode, banded by its original weight so relative line hierarchy holds. */
-:root[data-theme="light"] svg [stroke-width="0.75"] { stroke-width: 1; }
-:root[data-theme="light"] svg [stroke-width="0.8"] { stroke-width: 1.05; }
-:root[data-theme="light"] svg [stroke-width="1"],
-:root[data-theme="light"] svg [stroke-width="1.0"] { stroke-width: 1.3; }
-:root[data-theme="light"] svg [stroke-width="1.2"] { stroke-width: 1.55; }
-:root[data-theme="light"] svg [stroke-width="1.5"] { stroke-width: 1.9; }
-:root[data-theme="light"] svg [stroke-width="1.8"] { stroke-width: 2.3; }
-:root[data-theme="light"] svg [stroke-width="2"] { stroke-width: 2.5; }
-:root[data-theme="light"] svg [stroke-width="2.5"] { stroke-width: 3.1; }
-:root[data-theme="light"] svg [stroke-width="3"] { stroke-width: 3.7; }
+body:not(.dark-theme) svg [stroke-width="0.75"] { stroke-width: 1; }
+body:not(.dark-theme) svg [stroke-width="0.8"] { stroke-width: 1.05; }
+body:not(.dark-theme) svg [stroke-width="1"],
+body:not(.dark-theme) svg [stroke-width="1.0"] { stroke-width: 1.3; }
+body:not(.dark-theme) svg [stroke-width="1.2"] { stroke-width: 1.55; }
+body:not(.dark-theme) svg [stroke-width="1.5"] { stroke-width: 1.9; }
+body:not(.dark-theme) svg [stroke-width="1.8"] { stroke-width: 2.3; }
+body:not(.dark-theme) svg [stroke-width="2"] { stroke-width: 2.5; }
+body:not(.dark-theme) svg [stroke-width="2.5"] { stroke-width: 3.1; }
+body:not(.dark-theme) svg [stroke-width="3"] { stroke-width: 3.7; }
 
 .panel-label {
     font-size: .58rem;
@@ -616,7 +612,8 @@ header p {
 .working-box.visible { display: block; }
 
 .working-title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
     font-size: .62rem;
     letter-spacing: .2em;
     color: var(--colour-label);
@@ -722,7 +719,8 @@ header p {
 .transfer-title {
     width: 100%;
     text-align: center;
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
     font-size: clamp(0.6rem, 1.6vw, 0.76rem);
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -750,7 +748,7 @@ header p {
     border: 1px solid var(--colour-border);
 }
 
-:root[data-theme="light"] .q5-visualizer {
+body:not(.dark-theme) .q5-visualizer {
     --q5v-magenta: #be185d;
     --q5v-cyan: #0e7490;
     --q5v-orange: #c2410c;
@@ -843,7 +841,7 @@ header p {
     overflow: hidden;
 }
 
-:root[data-theme="light"] .vc-track-container { border-color: rgba(190, 24, 93, 0.3); }
+body:not(.dark-theme) .vc-track-container { border-color: rgba(190, 24, 93, 0.3); }
 
 .vc-fill {
     position: absolute;
@@ -1031,13 +1029,13 @@ header p {
     color: var(--q5v-magenta);
 }
 
-:root[data-theme="light"] .q5-visualizer .q5v-active { background: rgba(21, 128, 61, 0.10); }
+body:not(.dark-theme) .q5-visualizer .q5v-active { background: rgba(21, 128, 61, 0.10); }
 
-:root[data-theme="light"] .q5-visualizer .q5v-alert { background: rgba(220, 38, 38, 0.12); }
+body:not(.dark-theme) .q5-visualizer .q5v-alert { background: rgba(220, 38, 38, 0.12); }
 
-:root[data-theme="light"] .q5-visualizer .q5v-warning { background: rgba(194, 65, 12, 0.12); }
+body:not(.dark-theme) .q5-visualizer .q5v-warning { background: rgba(194, 65, 12, 0.12); }
 
-:root[data-theme="light"] .q5-visualizer .q5v-saturated { background: rgba(190, 24, 93, 0.10); }
+body:not(.dark-theme) .q5-visualizer .q5v-saturated { background: rgba(190, 24, 93, 0.10); }
 
 /* ── Worked-solution colour convention ──────────────────────────────
    In each working-formula-row, wrap ONLY the LHS subject symbol (e.g. V_B,
@@ -1060,6 +1058,7 @@ header p {
 .colour-mosfet { color: var(--colour-mosfet-labels); }
 
 .colour-resistor { color: var(--colour-resistor-labels); }
+.colour-fuse { color: var(--colour-fuse-labels); }
 
 .colour-impedance { color: var(--colour-impedance-labels); }
 
@@ -1082,12 +1081,13 @@ header p {
        wasted width was pushing the row wider than it needed to be,
        forcing an earlier wrap onto a second line than the buttons'
        actual combined content required. */
-    padding: .42rem 1rem;
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: .64rem;
-    letter-spacing: .02em;
-    text-transform: uppercase;
+    padding: .45rem 1.1rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
     cursor: pointer;
     transition: all .15s;
     border: 1px solid;
@@ -1165,7 +1165,8 @@ header p {
 }
 
 .summary-title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
     font-size: 1rem;
     font-weight: 700;
     color: var(--colour-ui-primary);
@@ -1309,7 +1310,7 @@ header p {
     padding: 1.2rem;
 }
 
-:root[data-theme="light"] .diagram-modal { background: rgba(15, 23, 42, .5); }
+body:not(.dark-theme) .diagram-modal { background: rgba(15, 23, 42, .5); }
 
 .diagram-modal.open { display: flex; }
 
@@ -1345,7 +1346,8 @@ header p {
 }
 
 .modal-title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
     font-size: .65rem;
     letter-spacing: .18em;
     color: var(--colour-label);
@@ -1400,8 +1402,10 @@ header p {
 .mode-seg button+button { border-left: 1px solid var(--colour-border); }
 
 .mode-seg button.active {
-    background: rgba(var(--colour-ui-primary-rgb), .12);
-    color: var(--colour-ui-primary);
+    /* filled, so the selected option is obvious at a glance (a faint tint was easy to miss) */
+    background: var(--colour-ui-primary);
+    color: var(--colour-bg);
+    font-weight: 700;
 }
 
 .mode-seg button:not(.active):hover {
@@ -1748,7 +1752,8 @@ header p {
     transition: background .15s;
 }
 .match-col-title-mini {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
     font-size: .62rem;
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -1896,7 +1901,7 @@ header p {
     box-shadow: 0 0 8px rgba(var(--colour-ui-primary-rgb), .3);
 }
 
-:root[data-theme="light"] .match-chip.picked { box-shadow: none; }
+body:not(.dark-theme) .match-chip.picked { box-shadow: none; }
 
 .match-chip.correct {
     border-color: var(--colour-ui-correct);
@@ -1958,7 +1963,8 @@ header p {
 }
 
 .match-col-title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
     font-size: .68rem;
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -2120,7 +2126,7 @@ header p {
     line-height: 1;
     background: var(--colour-panel);
     border: 1px solid var(--colour-border);
-    border-radius: 10px;
+    border-radius: 999px;
     color: var(--colour-text-strong);
     cursor: pointer;
     box-shadow: var(--shadow-card);
@@ -2147,9 +2153,9 @@ header p {
 
 .theme-toggle-state-moon { display: none; }
 
-:root[data-theme="light"] .theme-toggle-state-sun { display: none; }
+body:not(.dark-theme) .theme-toggle-state-sun { display: none; }
 
-:root[data-theme="light"] .theme-toggle-state-moon { display: inline-flex; }
+body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
 
 @media (min-width: 900px) {
   .quiz-wrap { display: grid; grid-template-columns: minmax(340px, 52%) 1fr; gap: 1.2rem; align-items: start; }
@@ -2295,6 +2301,9 @@ header p {
     --colour-text-strong: #000000;
     --colour-border: #999999;
     --colour-label: #444444;
+    /* the dark theme's silver fuse would be too pale on paper */
+    --colour-fuse: #475569;
+    --colour-fuse-labels: #475569;
   }
 
   /* #printWorksheet must be a direct child of <body> (see quiz-engine.js's
@@ -2390,7 +2399,7 @@ header p {
    voltage, .cr result, .ct total. Scoped to .working-box so other pages' own
    .step-label etc. are unaffected.
    ══════════════════════════════════════════════════════════════════════ */
-.working-box .step-label { font-family: 'Orbitron', sans-serif; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 1rem 0 .5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--colour-border); }
+.working-box .step-label { font-family: var(--font-heading); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 1rem 0 .5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--colour-border); }
 .working-box .step-label:first-of-type { margin-top: 0; }
 .working-box .wline { font-size: .8rem; line-height: 1.7; }
 .working-box .wline.total { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--colour-border); font-size: .85rem; }
@@ -2497,6 +2506,7 @@ header p {
 
   --font-body: 'Public Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Public Sans', system-ui, -apple-system, sans-serif;   /* quiz-common.css titles */
   --font-mono: 'Share Tech Mono', monospace, sans-serif;
 
   --radius-lg: 6px;
@@ -2569,6 +2579,8 @@ header h1 {
   text-shadow: none;
   text-transform: none;
 }
+
+header h1::after { content: none; }   /* quiz-common.css draws the AHT brand bar here; not on TAFE pages */
 
 header p {
   margin-top: .4rem;
@@ -3018,6 +3030,108 @@ header p {
   #printWorksheet .print-wave-row svg { width: 100%; height: auto; background: none; border: 1px solid #999; }
 }
 
+/*
+  AHT showcase theme: laid over tools/college/theme.css by
+      python3 tools/build_college.py PAGE.html --theme showcase
+  for the pages shown to other colleges, so they carry AHT's brand, not NSW TAFE's.
+
+  It only sets the page chrome: surfaces, text, buttons, feedback and fonts. The circuit and
+  quantity colours (wires, R / C / D / Q, current, voltage…) are not set here: they come from
+  assets/quiz-common.css, light and dark, exactly as on the student site.
+
+  The brand itself (palette, logo, type rules, contrast checks) is documented in the
+  moodle-showcase repo, docs/brand/style-guide.md. Keep the values in step with it.
+*/
+
+:root {
+  /* surfaces and text */
+  --colour-bg: #f6f9fc;
+  --colour-panel: #ffffff;
+  --colour-border: #d8e3ef;
+  --colour-text: #1e293b;
+  --colour-text-strong: #0a2a5c;
+  --colour-label: #475569;
+  --colour-label-rgb: 71, 85, 105;
+  --colour-grid: rgba(4, 67, 168, 0.05);
+
+  /* brand and feedback (all pass WCAG AA as text on white) */
+  --colour-ui-primary: #0443a8;
+  --colour-ui-primary-rgb: 4, 67, 168;
+  --colour-ui-correct: #15803d;
+  --colour-ui-correct-rgb: 21, 128, 61;
+  --colour-ui-wrong: #dc2626;
+  --colour-ui-wrong-rgb: 220, 38, 38;
+  --colour-ui-accent: #0ab9e2;   /* decoration only on light: bars, never text */
+
+  /* type: Atkinson Hyperlegible for anything read closely (I, l and 1 never look alike),
+     Raleway for true headings only (see --font-heading below) */
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+  --font-display: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+  --font-heading: 'Raleway', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+
+  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 20px rgba(7, 19, 38, 0.06);
+}
+
+body.dark-theme {
+  --colour-bg: #071326;
+  --colour-panel: #0d1e3a;
+  --colour-border: #1e3a66;
+  --colour-text: #e2e8f0;
+  --colour-text-strong: #ffffff;
+  --colour-label: #94a3b8;
+  --colour-label-rgb: 148, 163, 184;
+  --colour-grid: rgba(213, 241, 251, 0.04);
+
+  --colour-ui-primary: #0ab9e2;
+  --colour-ui-primary-rgb: 10, 185, 226;
+  --colour-ui-correct: #57fd75;
+  --colour-ui-correct-rgb: 87, 253, 117;
+  --colour-ui-wrong: #ff6b6b;
+  --colour-ui-wrong-rgb: 255, 107, 107;
+  --colour-ui-accent: #38bdf8;
+
+  --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* Atkinson runs small: 5% up keeps it the size the layout was drawn for */
+body { font-size: 1.05rem; }
+
+/* headings in Raleway, with full-height numbers (Raleway's default numbers drop below the line) */
+header h1, .summary-title, .working-title, .modal-title, .transfer-title {
+  font-family: var(--font-heading);
+  font-variant-numeric: lining-nums;
+}
+header h1 {
+  color: var(--colour-text-strong);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+header h1::after {   /* a short brand bar under the page title */
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin: .5rem 0 0;   /* the college pages' titles are left-aligned */
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0443a8, #0ab9e2);
+}
+
+/* buttons: pills, normal case */
+.btn, .theme-toggle {
+  border-radius: var(--radius-pill);
+}
+.btn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.theme-toggle { padding: .35rem .9rem; }
+
   </style>
   <script>
 /* GENERATED by tools/build_shapes.py from assets/shapes/*.html — do not edit by hand.
@@ -3045,7 +3159,7 @@ header p {
 (function () {
   var SETS = {
     "bjt-symbols": "<filter id=\"glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"2\" result=\"b\" />\n      <feMerge><feMergeNode in=\"b\" /><feMergeNode in=\"SourceGraphic\" /></feMerge>\n    </filter>\n    <g id=\"bjt-npn-shape\">\n      <circle cx=\"7\" cy=\"0\" r=\"24\" style=\"fill: var(--colour-panel); stroke: var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <line x1=\"-17\" y1=\"0\" x2=\"0\" y2=\"0\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"0\" y1=\"-12\" x2=\"0\" y2=\"12\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2.5\" />\n      <polyline points=\"14,-34 14,-20 0,-8\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\" />\n      <polyline points=\"14,34 14,20 0,8\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\" />\n      <polygon points=\"12,18 1,14 6,8\" style=\"fill: var(--colour-bjt)\" />\n    </g>\n    <g id=\"bjt-pnp-shape\">\n      <circle cx=\"7\" cy=\"0\" r=\"24\" style=\"fill: var(--colour-panel); stroke: var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <line x1=\"-17\" y1=\"0\" x2=\"0\" y2=\"0\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"0\" y1=\"-12\" x2=\"0\" y2=\"12\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2.5\" />\n      <polyline points=\"14,-34 14,-20 0,-8\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\" />\n      <polyline points=\"14,34 14,20 0,8\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\" />\n      <polygon points=\"2,-9 8,-20 13,-14\" style=\"fill: var(--colour-bjt)\" />\n    </g>\n    <g id=\"bjt-base-frame\">\n      <line x1=\"-17\" y1=\"0\" x2=\"0\" y2=\"0\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"0\" y1=\"-12\" x2=\"0\" y2=\"12\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2.5\" />\n      <polyline points=\"14,-34 14,-20 0,-8\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\" />\n      <polyline points=\"14,34 14,20 0,8\" style=\"stroke: var(--colour-bjt)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\" />\n    </g>\n    <circle id=\"bjt-circle\" cx=\"7\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <g id=\"bjt-npn-standard-circle\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"12,18 1,14 6,8\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-pnp-standard-circle\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"2,-9 8,-20 13,-14\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-npn-flipped-circle\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"12,-18 1,-14 6,-8\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-pnp-flipped-circle\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"2,9 8,20 13,14\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-npn-standard-nocircle\"><use href=\"#bjt-base-frame\" /><polygon points=\"12,18 1,14 6,8\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-pnp-standard-nocircle\"><use href=\"#bjt-base-frame\" /><polygon points=\"2,-9 8,-20 13,-14\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-npn-flipped-nocircle\"><use href=\"#bjt-base-frame\" /><polygon points=\"12,-18 1,-14 6,-8\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-pnp-flipped-nocircle\"><use href=\"#bjt-base-frame\" /><polygon points=\"2,9 8,20 13,14\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-error-base-arrow-in\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"-4,-4 2,0 -4,4\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-error-base-arrow-out\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"-10,0 -4,-4 -4,4\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-error-double-in\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"2,-9 8,-20 13,-14\" style=\"fill: var(--colour-bjt)\" /><polygon points=\"2,9 8,20 13,14\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-error-double-out\"><use href=\"#bjt-base-frame\" /><use href=\"#bjt-circle\" /><polygon points=\"12,-18 1,-14 6,-8\" style=\"fill: var(--colour-bjt)\" /><polygon points=\"12,18 1,14 6,8\" style=\"fill: var(--colour-bjt)\" /></g>\n    <g id=\"bjt-npn-labels-correct\">\n      <use href=\"#bjt-npn-standard-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n    </g>\n    <g id=\"bjt-npn-labels-swap-ec\">\n      <use href=\"#bjt-npn-standard-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n    </g>\n    <g id=\"bjt-npn-labels-swap-be\">\n      <use href=\"#bjt-npn-standard-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n    </g>\n    <g id=\"bjt-npn-labels-swap-bc\">\n      <use href=\"#bjt-npn-standard-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n    </g>\n    <g id=\"bjt-pnp-labels-correct\">\n      <use href=\"#bjt-pnp-flipped-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n    </g>\n    <g id=\"bjt-pnp-labels-swap-ec\">\n      <use href=\"#bjt-pnp-flipped-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n    </g>\n    <g id=\"bjt-pnp-labels-swap-be\">\n      <use href=\"#bjt-pnp-flipped-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n    </g>\n    <g id=\"bjt-pnp-labels-swap-bc\">\n      <use href=\"#bjt-pnp-flipped-circle\" />\n      <text x=\"-20\" y=\"4\" text-anchor=\"end\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">C</text>\n      <text x=\"22\" y=\"-24\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">B</text>\n      <text x=\"22\" y=\"32\" text-anchor=\"start\" font-size=\"13\" font-weight=\"bold\" style=\"fill: var(--colour-bjt)\">E</text>\n    </g>",
-    "circuit-components": "<filter id=\"glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"2\" result=\"b\" />\n      <feMerge><feMergeNode in=\"b\" /><feMergeNode in=\"SourceGraphic\" /></feMerge>\n    </filter>\n    <g id=\"cap-shape\">\n      <rect x=\"-4\" y=\"-12\" width=\"8\" height=\"24\" style=\"fill: var(--colour-panel)\" />\n      <line x1=\"-4\" y1=\"-12\" x2=\"-4\" y2=\"12\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n      <line x1=\"4\" y1=\"-12\" x2=\"4\" y2=\"12\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n    </g>\n    <g id=\"ac-source-shape\">\n      <circle cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" style=\"stroke: var(--colour-signal)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <path d=\"M -16,0 C -11,-14 -5,-14 0,0 C 5,14 11,14 16,0\" fill=\"none\" style=\"stroke: var(--colour-signal)\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n    </g>\n    <g id=\"battery-shape\">\n      <line x1=\"-12\" y1=\"0\" x2=\"12\" y2=\"0\" style=\"stroke: var(--colour-supply)\" stroke-width=\"3\" />\n      <line x1=\"-6\" y1=\"10\" x2=\"6\" y2=\"10\" style=\"stroke: var(--colour-supply)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"resistor-box-shape\">\n      <rect x=\"-15\" y=\"-40\" width=\"30\" height=\"80\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-vertical\">\n      <rect x=\"-15\" y=\"0\" width=\"30\" height=\"80\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-vertical-tl\">\n      <rect x=\"0\" y=\"0\" width=\"30\" height=\"80\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-horizontal\">\n      <rect x=\"-40\" y=\"-15\" width=\"80\" height=\"30\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-box-shape-small\">\n      <rect x=\"-7\" y=\"-15\" width=\"14\" height=\"30\" rx=\"2\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"inductor-shape\">\n      <g transform=\"scale(0.5) translate(-130,-85)\">\n        <line x1=\"30\" y1=\"85\" x2=\"70\" y2=\"85\" style=\"stroke: var(--colour-inductor)\" stroke-width=\"4\" stroke-linecap=\"round\" />\n        <path d=\"M 70,85 A 15,15 0 0,1 100,85 A 15,15 0 0,1 130,85 A 15,15 0 0,1 160,85 A 15,15 0 0,1 190,85\" fill=\"none\" style=\"stroke: var(--colour-inductor)\" stroke-width=\"4\" stroke-linecap=\"round\" />\n        <line x1=\"190\" y1=\"85\" x2=\"230\" y2=\"85\" style=\"stroke: var(--colour-inductor)\" stroke-width=\"4\" stroke-linecap=\"round\" />\n      </g>\n    </g>\n    <g id=\"ground-shape\">\n      <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"15\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"2\" />\n      <line x1=\"-14\" y1=\"15\" x2=\"14\" y2=\"15\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"2\" />\n      <line x1=\"-9\" y1=\"20\" x2=\"9\" y2=\"20\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n      <line x1=\"-4\" y1=\"25\" x2=\"4\" y2=\"25\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"ground-shape-small\">\n      <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"6\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n      <line x1=\"-9\" y1=\"6\" x2=\"9\" y2=\"6\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n      <line x1=\"-5.5\" y1=\"10\" x2=\"5.5\" y2=\"10\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.2\" />\n      <line x1=\"-2.5\" y1=\"14\" x2=\"2.5\" y2=\"14\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.2\" />\n    </g>\n    <g id=\"cap-shape-vertical\">\n      <rect x=\"-12\" y=\"-4\" width=\"24\" height=\"8\" style=\"fill: var(--colour-panel)\" />\n      <line x1=\"-12\" y1=\"-4\" x2=\"12\" y2=\"-4\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n      <line x1=\"-12\" y1=\"4\" x2=\"12\" y2=\"4\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n    </g>\n    <g id=\"junction-dot-shape\">\n      <circle cx=\"0\" cy=\"0\" r=\"3\" style=\"fill: var(--colour-series)\" />\n    </g>\n    <g id=\"lamp-shape\">\n      <circle cx=\"0\" cy=\"0\" r=\"18\" style=\"fill: var(--colour-panel); stroke: var(--colour-signal)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <line x1=\"-13\" y1=\"-13\" x2=\"13\" y2=\"13\" style=\"stroke: var(--colour-signal)\" stroke-width=\"1.5\" />\n      <line x1=\"-13\" y1=\"13\" x2=\"13\" y2=\"-13\" style=\"stroke: var(--colour-signal)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"switch-spst-shape\">\n      <circle cx=\"-18\" cy=\"0\" r=\"2.5\" style=\"fill: var(--colour-switch)\" />\n      <circle cx=\"18\" cy=\"0\" r=\"2.5\" style=\"fill: var(--colour-switch)\" />\n      <line x1=\"-18\" y1=\"0\" x2=\"13\" y2=\"-9\" style=\"stroke: var(--colour-switch)\" stroke-width=\"2\" stroke-linecap=\"round\" />\n    </g>\n    <g id=\"not-dot\">\n      <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"var(--colour-panel)\" style=\"stroke: var(--colour-dff)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"squarewave-icon\">\n      <polyline points=\"0,0 10,0 10,-25 30,-25 30,0 50,0 50,-25 60,-25\" fill=\"none\" style=\"stroke: var(--colour-output-z)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"squarewave-tile\">\n      <polyline points=\"0,0 5,0 5,-10 10,-10 10,0 15\" fill=\"none\" style=\"stroke: var(--colour-signal)\" stroke-width=\"2\" />\n    </g>"
+    "circuit-components": "<filter id=\"glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"2\" result=\"b\" />\n      <feMerge><feMergeNode in=\"b\" /><feMergeNode in=\"SourceGraphic\" /></feMerge>\n    </filter>\n    <g id=\"cap-shape\">\n      <rect x=\"-4\" y=\"-12\" width=\"8\" height=\"24\" style=\"fill: var(--colour-panel)\" />\n      <line x1=\"-4\" y1=\"-12\" x2=\"-4\" y2=\"12\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n      <line x1=\"4\" y1=\"-12\" x2=\"4\" y2=\"12\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n    </g>\n    <g id=\"ac-source-shape\">\n      <circle cx=\"0\" cy=\"0\" r=\"24\" style=\"fill: var(--colour-panel); stroke: var(--colour-signal)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <path d=\"M -16,0 C -11,-14 -5,-14 0,0 C 5,14 11,14 16,0\" fill=\"none\" style=\"stroke: var(--colour-signal)\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n    </g>\n    <g id=\"battery-shape\">\n      <line x1=\"-12\" y1=\"0\" x2=\"12\" y2=\"0\" style=\"stroke: var(--colour-supply)\" stroke-width=\"3\" />\n      <line x1=\"-6\" y1=\"10\" x2=\"6\" y2=\"10\" style=\"stroke: var(--colour-supply)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"resistor-box-shape\">\n      <rect x=\"-15\" y=\"-40\" width=\"30\" height=\"80\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-vertical\">\n      <rect x=\"-15\" y=\"0\" width=\"30\" height=\"80\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-vertical-tl\">\n      <rect x=\"0\" y=\"0\" width=\"30\" height=\"80\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-horizontal\">\n      <rect x=\"-40\" y=\"-15\" width=\"80\" height=\"30\" rx=\"3\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"resistor-box-shape-small\">\n      <rect x=\"-7\" y=\"-15\" width=\"14\" height=\"30\" rx=\"2\" style=\"fill: var(--colour-panel)\" stroke=\"var(--colour-resistor)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"inductor-shape\">\n      <g transform=\"scale(0.5) translate(-130,-85)\">\n        <line x1=\"30\" y1=\"85\" x2=\"70\" y2=\"85\" style=\"stroke: var(--colour-inductor)\" stroke-width=\"4\" stroke-linecap=\"round\" />\n        <path d=\"M 70,85 A 15,15 0 0,1 100,85 A 15,15 0 0,1 130,85 A 15,15 0 0,1 160,85 A 15,15 0 0,1 190,85\" fill=\"none\" style=\"stroke: var(--colour-inductor)\" stroke-width=\"4\" stroke-linecap=\"round\" />\n        <line x1=\"190\" y1=\"85\" x2=\"230\" y2=\"85\" style=\"stroke: var(--colour-inductor)\" stroke-width=\"4\" stroke-linecap=\"round\" />\n      </g>\n    </g>\n    <g id=\"ground-shape\">\n      <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"15\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"2\" />\n      <line x1=\"-14\" y1=\"15\" x2=\"14\" y2=\"15\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"2\" />\n      <line x1=\"-9\" y1=\"20\" x2=\"9\" y2=\"20\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n      <line x1=\"-4\" y1=\"25\" x2=\"4\" y2=\"25\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"ground-shape-small\">\n      <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"6\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n      <line x1=\"-9\" y1=\"6\" x2=\"9\" y2=\"6\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.5\" />\n      <line x1=\"-5.5\" y1=\"10\" x2=\"5.5\" y2=\"10\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.2\" />\n      <line x1=\"-2.5\" y1=\"14\" x2=\"2.5\" y2=\"14\" style=\"stroke: var(--colour-gnd)\" stroke-width=\"1.2\" />\n    </g>\n    <g id=\"cap-shape-vertical\">\n      <rect x=\"-12\" y=\"-4\" width=\"24\" height=\"8\" style=\"fill: var(--colour-panel)\" />\n      <line x1=\"-12\" y1=\"-4\" x2=\"12\" y2=\"-4\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n      <line x1=\"-12\" y1=\"4\" x2=\"12\" y2=\"4\" style=\"stroke: var(--colour-capacitor)\" stroke-width=\"2.5\" />\n    </g>\n    <g id=\"junction-dot-shape\">\n      <circle cx=\"0\" cy=\"0\" r=\"3\" style=\"fill: var(--colour-series)\" />\n    </g>\n    <g id=\"lamp-shape\">\n      <circle cx=\"0\" cy=\"0\" r=\"18\" style=\"fill: var(--colour-panel); stroke: var(--colour-signal)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <line x1=\"-13\" y1=\"-13\" x2=\"13\" y2=\"13\" style=\"stroke: var(--colour-signal)\" stroke-width=\"1.5\" />\n      <line x1=\"-13\" y1=\"13\" x2=\"13\" y2=\"-13\" style=\"stroke: var(--colour-signal)\" stroke-width=\"1.5\" />\n    </g>\n    <g id=\"switch-spst-shape\">\n      <circle cx=\"-18\" cy=\"0\" r=\"2.5\" style=\"fill: var(--colour-switch)\" />\n      <circle cx=\"18\" cy=\"0\" r=\"2.5\" style=\"fill: var(--colour-switch)\" />\n      <line x1=\"-18\" y1=\"0\" x2=\"13\" y2=\"-9\" style=\"stroke: var(--colour-switch)\" stroke-width=\"2\" stroke-linecap=\"round\" />\n    </g>\n    <g id=\"not-dot\">\n      <circle cx=\"0\" cy=\"0\" r=\"8\" fill=\"var(--colour-panel)\" style=\"stroke: var(--colour-dff)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    </g>\n    <g id=\"squarewave-icon\">\n      <polyline points=\"0,0 10,0 10,-25 30,-25 30,0 50,0 50,-25 60,-25\" fill=\"none\" style=\"stroke: var(--colour-output-z)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"squarewave-tile\">\n      <polyline points=\"0,0 5,0 5,-10 10,-10 10,0 15\" fill=\"none\" style=\"stroke: var(--colour-signal)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"charge-gauge-shape\">\n      <rect x=\"-6\" y=\"-33\" width=\"12\" height=\"5\" rx=\"1.5\" style=\"fill: var(--colour-capacitor)\" />\n      <rect x=\"-14\" y=\"-28\" width=\"28\" height=\"56\" rx=\"4\" style=\"fill: var(--colour-panel); stroke: var(--colour-capacitor)\" stroke-width=\"1.5\" />\n    </g>"
   };
 
   var HOST_ID = "shapes-js-defs";
@@ -3119,7 +3233,7 @@ header p {
 /* ══════════════════════════════════════════════════════════════════════
    inplace-zoom.js — zoom an <svg> diagram where it sits (no pop-up).
 
-   InPlaceZoom.attach(svg, { tapToZoom, wrap, group })
+   InPlaceZoom.attach(svg, { tapToZoom, wrap, group, onChange, barIn, barBefore })
      - −, %, + and reset buttons are added to the svg's parent (top-right).
        Zooms in to 200% and out to 50% (smaller than its panel); +/− step 10%.
      - group: diagrams given the same group name share ONE set of buttons
@@ -3130,10 +3244,19 @@ header p {
        Ctrl+wheel (a laptop trackpad pinch) zooms at any time.
      - tapToZoom: a plain tap/click zooms 2× around that spot and the next tap
        zooms back out — for diagrams with nothing tappable inside them (the
-       quiz circuit panels). Leave it off for interactive diagrams (the
+       quiz circuit panels). Taps on an element with role="button" (e.g. a
+       meter dial drawn in a quiz figure) are left to the page. Leave it off for interactive diagrams (the
        breadboard simulators), where taps belong to the page.
-     - wrap: put the svg in its own positioned box for the buttons (use when
-       the svg's parent holds other content too).
+     - wrap: put the svg in its own box, with the buttons in a strip ABOVE it
+       rather than over its corner (for drawings whose labels reach the top
+       edge, and when the svg's parent holds other content too).
+     - barIn / barBefore: put the buttons inside barIn (before barBefore) — a
+       toolbar the page already has — instead of on the diagram.
+     - Drags that start on a slider, button, link, other form control or an
+       element with role="button" (e.g. a push button drawn in the svg) are
+       left to it (never pan) — e.g. a range input laid over a drawing.
+     - onChange(scale): called after every zoom/pan/reset (e.g. to re-place
+       pop-ups that are positioned from the drawing).
      - A drag never fires the page's own click handlers (the click that ends
        a pan is swallowed), so panning across tappable holes is safe.
      - Zooming works by narrowing the svg's own viewBox, so lines and text stay
@@ -3141,12 +3264,13 @@ header p {
        per question), that becomes the new full view and the zoom resets.
        The full view is kept in svg.dataset.baseViewBox (print uses it).
 
-   InPlaceZoom.attachUnit(el)
+   InPlaceZoom.attachUnit(el, { barAbove })
      - Zooms a whole block of the page (several diagrams and whatever sits
        between them) as ONE unit, so the gaps scale with the diagrams. Same
        buttons (top-right of el), drag/wheel/pinch rules and 50%–200% range;
        scales el's contents with a CSS transform and clips to el's box.
-       Taps are left to the page (like tapToZoom off).
+       Taps are left to the page (like tapToZoom off). barAbove: buttons in a
+       strip just above el instead of over its top-right corner.
 
    quiz-engine.js attaches this automatically to every quiz circuit panel
    that used to open the zoom pop-up; other pages include this file and call
@@ -3167,6 +3291,7 @@ header p {
     st.id = 'inplaceZoomStyle';
     st.textContent = `
 .ipz-controls { position:absolute; right:.5rem; top:.5rem; display:flex; gap:.3rem; z-index:5; }
+.ipz-controls.ipz-row { position:static; justify-content:flex-end; margin:0 0 .3rem; }
 .ipz-controls button {
   width:2rem; height:2rem; padding:0; border-radius:6px; cursor:pointer;
   font:700 1.05rem/1 system-ui, sans-serif;
@@ -3226,7 +3351,13 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
       + '<button type="button" class="ipz-level" disabled aria-live="polite">100%</button>'
       + '<button type="button" class="ipz-in" title="Zoom in" aria-label="Zoom in">+</button>'
       + '<button type="button" class="ipz-reset" title="Reset zoom" aria-label="Reset zoom">⟲</button>';
-    if (hasBar) host.appendChild(bar);
+    if (hasBar) {
+      if (opts.barIn) {                                                            // a spot the page chose (e.g. a toolbar)
+        bar.style.position = 'static';
+        opts.barIn.insertBefore(bar, opts.barBefore || null);
+      } else if (opts.wrap) { bar.classList.add('ipz-row'); host.insertBefore(bar, svg); }  // own strip above the diagram
+      else host.appendChild(bar);                                                  // over its top-right corner
+    }
     // Keep button clicks away from the panel's own onclick (and from the page).
     bar.addEventListener('click', e => e.stopPropagation());
     bar.addEventListener('pointerdown', e => e.stopPropagation());
@@ -3253,6 +3384,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
       bReset.disabled = Math.abs(scale - 1) < 0.001;
       bIn.disabled = scale >= MAX - 0.001;
       bLevel.textContent = Math.round(scale * 100) + '%';
+      if (opts.onChange) opts.onChange(scale);
     }
     // Screen point → svg user units (allows for preserveAspectRatio letterboxing).
     function toUser(cx, cy) {
@@ -3306,6 +3438,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     let dragged = false, startX = 0, startY = 0, pinch = null;
     svg.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, button, a, label, [role="button"]')) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) { dragged = false; startX = e.clientX; startY = e.clientY; }
       if (pts.size === 2) {
@@ -3346,6 +3479,8 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     svg.addEventListener('click', e => {
       if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; return; }
       if (opts.tapToZoom) {
+        // a tappable part drawn in the diagram (role="button") keeps its tap
+        if (e.target.closest && e.target.closest('[role="button"]')) return;
         e.stopPropagation();
         if (Math.abs(scale - 1) >= 0.001) reset(); else zoomAt(e.clientX, e.clientY, TAP_SCALE);
       }
@@ -3364,12 +3499,17 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
   }
 
   // ── a whole block as one unit (CSS transform on a stage inside el) ──
-  function attachUnit(el) {
+  function attachUnit(el, opts) {
     if (!el || el._ipz) return el && el._ipz;
+    opts = opts || {};
     injectStyle();
     const stage = document.createElement('div');
     stage.className = 'ipz-stage';
     stage.style.transformOrigin = '0 0';
+    // fill el and be the box absolutely-placed children measure from, zoomed or not
+    // (a transform would otherwise switch their containing block mid-zoom)
+    stage.style.position = 'relative';
+    stage.style.height = '100%';
     while (el.firstChild) stage.appendChild(el.firstChild);
     el.appendChild(stage);
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
@@ -3381,7 +3521,8 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
       + '<button type="button" class="ipz-level" disabled aria-live="polite">100%</button>'
       + '<button type="button" class="ipz-in" title="Zoom in" aria-label="Zoom in">+</button>'
       + '<button type="button" class="ipz-reset" title="Reset zoom" aria-label="Reset zoom">⟲</button>';
-    el.appendChild(bar);
+    if (opts.barAbove) { bar.classList.add('ipz-row'); el.parentNode.insertBefore(bar, el); }  // own strip above el
+    else el.appendChild(bar);                                                                  // over el's top-right corner
     bar.addEventListener('click', e => e.stopPropagation());
     bar.addEventListener('pointerdown', e => e.stopPropagation());
     const bOut = bar.querySelector('.ipz-out'), bIn = bar.querySelector('.ipz-in'),
@@ -3392,12 +3533,15 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     function clamp() {
       const w = W() * scale, h = H() * scale;
       tx = w <= W() ? (W() - w) / 2 : Math.min(0, Math.max(W() - w, tx));
-      ty = h <= H() ? (H() - h) / 2 : Math.min(0, Math.max(H() - h, ty));
+      ty = h <= H() ? 0 : Math.min(0, Math.max(H() - h, ty));          // zoomed out: stay at the top
     }
     function apply() {
       clamp();
       const one = Math.abs(scale - 1) < 0.001;
       stage.style.transform = one ? '' : `translate(${tx}px, ${ty}px) scale(${scale})`;
+      // zoomed out: give back the space the shrunk block no longer fills, so the page below moves up
+      // (a negative margin changes layout where the transform doesn't; a fixed-height el just ignores it)
+      stage.style.marginBottom = scale < 1 ? `${-H() * (1 - scale)}px` : '';
       const zoomed = scale > 1.001;
       stage.classList.toggle('ipz-zoomed', zoomed);
       stage.style.touchAction = zoomed ? 'none' : 'pan-x pan-y';
@@ -3437,6 +3581,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     let dragged = false, sx = 0, sy = 0, pinch = null;
     stage.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, button, a, label, [role="button"]')) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) { dragged = false; sx = e.clientX; sy = e.clientY; }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: scale }; dragged = true; }
@@ -3547,6 +3692,9 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     worksheet places under the question / above its worked solution. For
     pages whose per-question picture is not the shared circuit <svg> (e.g.
     filter_gain_quiz.html's canvas graph, rendered to an image).
+  - `printAnswer(st)` — optional per-question function returning the HTML
+    printed in place of the options, for a question answered on the drawing
+    itself (test_equipment_knowledge_basics.html's meter set-up question).
   - `RENDER_EXTRA` — optional `() => void`, called at the end of every
     renderQuestion(). For per-file logic that needs to run on EVERY render
     regardless of the current question — e.g. bjt_knowledge_ac_params_
@@ -4984,6 +5132,8 @@ let IPZ_ACTIVE = false;
 let PRINT_BLANK_LINES = false;
 function printAnswerArea(data, st) {
   const mark = '<span class="print-box"></span>';
+  // a question answered on the diagram itself (no visible options) prints its own blanks
+  if (data.printAnswer) return data.printAnswer(st);
   if (isBits(data)) {
     const head = document.querySelector('#qBits thead');
     let h = '<table class="print-table">' + (head ? head.outerHTML : '<thead><tr><th>Value</th><th colspan="4">Bits</th></tr></thead>') + '<tbody>';
@@ -5494,7 +5644,7 @@ function initQuizFromURL() {
 // The preference is the same localStorage key the hand-made college pages used.
 function toggleTheme() {
   const isDark = document.body.classList.toggle('dark-theme');
-  localStorage.setItem('tafe-quiz-theme', isDark ? 'dark' : 'light');
+  localStorage.setItem('showcase-quiz-theme', isDark ? 'dark' : 'light');
   updateThemeToggleUI(isDark);
 }
 
@@ -5508,7 +5658,7 @@ function updateThemeToggleUI(isDark) {
 }
 
 (function initTheme() {
-  const isDark = localStorage.getItem('tafe-quiz-theme') === 'dark';
+  const isDark = localStorage.getItem('showcase-quiz-theme') === 'dark';
   document.body.classList.toggle('dark-theme', isDark);
   updateThemeToggleUI(isDark);
 })();
@@ -5534,6 +5684,37 @@ function updateThemeToggleUI(isDark) {
       pw: t => `<span class="colour-power">${t}</span>`,
     };
     Object.assign(Q9, { Vp: Q9.vt('V<sub>p</sub>'), Vrms: Q9.vt('V<sub>L(rms)</sub>'), RL: Q9.rs('R<sub>L</sub>'), Pm: Q9.pw('P<sub>max</sub>') });
+
+    // ── Power: the teacher's method — Vrms = Vp-p ÷ 2 × 0.707, then P = Vrms² ÷ RL. ──
+    // Every power question on this page builds its options / explanation / working here so they read the same.
+    // The wrong options are the three usual slips: skipping × 0.707, skipping ÷ 2, and not squaring.
+    function teacherPower(vpp, rl, step1) {
+      const v2 = n => (Math.round(n * 100) / 100).toString();
+      const pw = n => n >= 100 ? (Math.round(n * 10) / 10).toString() : Number(n.toPrecision(3)).toString();
+      const V = s => `<span class="colour-voltage">${s}</span>`, R = s => `<span class="colour-resistor">${s}</span>`, Pc = s => `<span class="colour-power">${s}</span>`;
+      const Vpp = V('V<sub>p-p</sub>'), Vrms = V('V<sub>rms</sub>'), RL = R('R<sub>L</sub>'), P = Pc('P<sub>max</sub>');
+      const vrms = Math.round(vpp / 2 * 0.707 * 100) / 100, p = vrms * vrms / rl;
+      const noRms = vpp / 2, noHalf = Math.round(vpp * 0.707 * 100) / 100;
+      const row = (vtxt, vval, ptxt, pval) => `${Vrms} = ${vtxt} = ${V(v2(vval) + ' V')} &nbsp;→&nbsp; ${P} = ${ptxt} = <b>${pw(pval)} W</b>`;
+      return {
+        hint: `Find ${Vpp}, then ${Vrms} = ${Vpp} ÷ 2 × 0.707, then ${P} = ${Vrms}² ÷ ${RL}.`,
+        options: [
+          { label: row(`${vpp} ÷ 2 × 0.707`, vrms, frac(v2(vrms) + '²', R(rl)), p), type: 'correct' },
+          { label: row(`${vpp} ÷ 2`, noRms, frac(v2(noRms) + '²', R(rl)), noRms * noRms / rl), type: 'wrong' },
+          { label: row(`${vpp} × 0.707`, noHalf, frac(v2(noHalf) + '²', R(rl)), noHalf * noHalf / rl), type: 'wrong' },
+          { label: row(`${vpp} ÷ 2 × 0.707`, vrms, frac(v2(vrms), R(rl)), vrms / rl), type: 'wrong' },
+        ],
+        explain: `${Vrms} = ${vpp} ÷ 2 × 0.707 = ${v2(vrms)} V, ${P} = ${v2(vrms)}² ÷ ${rl} = <b>${pw(p)} W</b>`,
+        working: `
+    <div class="working-step">Step 1 — the peak-to-peak swing:</div>
+    <div class="working-line">${step1}</div>
+    <div class="working-step" style="margin-top:.6rem">Step 2 — convert to RMS:</div>
+    <div class="working-line">${Vrms} = ${Vpp} ÷ 2 × 0.707 = ${vpp} ÷ 2 × 0.707 = <b>${V(v2(vrms) + ' V')}</b></div>
+    <div class="working-step" style="margin-top:.6rem">Step 3 — power into the load:</div>
+    <div class="working-line">${P} = ${frac(Vrms + '²', RL)} = ${frac(v2(vrms) + '²', R(rl + ' Ω'))} = <b style="color:var(--colour-ui-correct)">${pw(p)} W</b></div>
+    <div class="working-total">÷ 2 turns peak-to-peak into peak; × 0.707 turns peak into RMS. Skipping × 0.707 gives <b>${pw(noRms * noRms / rl)} W</b> (peak used as RMS), skipping ÷ 2 gives <b>${pw(noHalf * noHalf / rl)} W</b>, and forgetting to square gives <b>${pw(vrms / rl)} W</b>. (Shortcut, same answer: ${P} = ${V('V<sub>p</sub>')}² ÷ 2${RL}, because 0.707² = 0.5.)</div>`
+      };
+    }
 
     const QUESTIONS = [
       {
@@ -5675,24 +5856,10 @@ function updateThemeToggleUI(isDark) {
         circuitLabel: 'The amplifier driving its load',
         circuitViewBox: '0 20 560 260',
         text: () => `A power amplifier produces a maximum undistorted peak output of <b>${P.vp} V</b> into a <b>${P.rl} Ω</b> load. Calculate the <b style="color:var(--colour-ui-primary)">maximum output power</b>.`,
-        hint: () => `Convert the peak voltage to RMS first (÷ √2), then use P = V²/R. Combined, this is V<sub>p</sub>²/(2R<sub>L</sub>).`,
-        options: () => shuffle([
-          { label: `P<sub>max</sub> = ${frac('V<sub>p</sub>²', '2R<sub>L</sub>')} = ${frac(`${P.vp}²`, `2 × ${P.rl}`)} = <b>${fmtNum(P.pmax)} W</b>`, type: 'correct' },
-          { label: `P<sub>max</sub> = ${frac('V<sub>p</sub>²', 'R<sub>L</sub>')} = ${frac(`${P.vp}²`, `${P.rl}`)} = <b>${fmtNum(P.vp * P.vp / P.rl)} W</b>`, type: 'wrong' },
-          { label: `P<sub>max</sub> = ${frac('V<sub>p</sub>', '2R<sub>L</sub>')} = ${frac(`${P.vp}`, `2 × ${P.rl}`)} = <b>${fmtNum(P.vp / (2 * P.rl))} W</b>`, type: 'wrong' },
-          { label: `P<sub>max</sub> = ${frac('(2V<sub>p</sub>)²', '2R<sub>L</sub>')} = ${frac(`${2 * P.vp}²`, `2 × ${P.rl}`)} = <b>${fmtNum(4 * P.pmax)} W</b>`, type: 'wrong' },
-        ]),
-        correctExplain: () => `${Q9.Pm} = ${frac(Q9.Vp + '²', '2' + Q9.RL)} = ${Q9.pw('<b>' + fmtNum(P.pmax) + ' W</b>')}`,
-        working: () => {
-          const { Vp, Vrms, RL, Pm, vt, rs, pw } = Q9, vrms = Number((P.vp / Math.SQRT2).toPrecision(4));
-          return `
-    <div class="working-step">Step 1 — the peak voltage as an RMS value:</div>
-    <div class="working-formula-row">${Vrms} = ${frac(Vp, sqrt('2'))} = ${frac(vt(P.vp + ' V'), sqrt('2'))} = ${vt('<b>' + vrms + ' V</b>')}</div>
-    <div class="working-step" style="margin-top:.6rem">Step 2 — the power that RMS voltage delivers into the load:</div>
-    <div class="working-formula-row">${Pm} = ${frac(Vrms + '²', RL)} = ${frac('(' + vt(vrms + ' V') + ')²', rs(P.rl + ' Ω'))} = ${pw('<b>' + fmtNum(P.pmax) + ' W</b>')}</div>
-    <div class="working-step" style="margin-top:.6rem">Or in one go: ${Vrms}² = ${frac(Vp + '²', '2')}, so</div>
-    <div class="working-formula-row">${Pm} = ${frac(Vp + '²', '2' + RL)} = ${frac('(' + vt(P.vp + ' V') + ')²', '2 × ' + rs(P.rl + ' Ω'))} = ${pw('<b>' + fmtNum(P.pmax) + ' W</b>')}</div>`;
-        }
+        hint: () => teacherPower(2 * P.vp, P.rl, `The peak is ${P.vp} V, and the swing goes that far either side of 0 V: <span class="colour-voltage">V<sub>p-p</sub></span> = 2 × ${P.vp} = <b>${2 * P.vp} V</b>.`).hint,
+        options: () => shuffle(teacherPower(2 * P.vp, P.rl, `The peak is ${P.vp} V, and the swing goes that far either side of 0 V: <span class="colour-voltage">V<sub>p-p</sub></span> = 2 × ${P.vp} = <b>${2 * P.vp} V</b>.`).options),
+        correctExplain: () => teacherPower(2 * P.vp, P.rl, `The peak is ${P.vp} V, and the swing goes that far either side of 0 V: <span class="colour-voltage">V<sub>p-p</sub></span> = 2 × ${P.vp} = <b>${2 * P.vp} V</b>.`).explain,
+        working: () => teacherPower(2 * P.vp, P.rl, `The peak is ${P.vp} V, and the swing goes that far either side of 0 V: <span class="colour-voltage">V<sub>p-p</sub></span> = 2 × ${P.vp} = <b>${2 * P.vp} V</b>.`).working
       }
     ];
 

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Digital Electronics — Fault Finding on a Breadboard — Simulator</title>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071326'/%3E%3Cg transform='translate(5 18) scale(0.0442)'%3E%3Cpath fill='%2357fd75' d='M294,10 10,524 115,524 188,391 359,391 404,300 241,300 342,117 423,263 473,163 388,10Z'/%3E%3Cpath fill='%230ab9e2' d='M576,10 322,524 420,524 531,303 706,303 599,524 698,524 862,195 895,124 798,124 751,213 577,213 674,10Z'/%3E%3Cpath fill='%233288dd' d='M831,55 810,102 968,102 759,524 861,524 1071,102 1174,102 1220,10 853,10Z'/%3E%3C/g%3E%3C/svg%3E">
   <style>
 
 
@@ -104,6 +104,7 @@
 
   --font-body: 'Public Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Public Sans', system-ui, -apple-system, sans-serif;   /* quiz-common.css titles */
   --font-mono: 'Share Tech Mono', monospace, sans-serif;
 
   --radius-lg: 6px;
@@ -176,6 +177,8 @@ header h1 {
   text-shadow: none;
   text-transform: none;
 }
+
+header h1::after { content: none; }   /* quiz-common.css draws the AHT brand bar here; not on TAFE pages */
 
 header p {
   margin-top: .4rem;
@@ -625,6 +628,108 @@ header p {
   #printWorksheet .print-wave-row svg { width: 100%; height: auto; background: none; border: 1px solid #999; }
 }
 
+/*
+  AHT showcase theme: laid over tools/college/theme.css by
+      python3 tools/build_college.py PAGE.html --theme showcase
+  for the pages shown to other colleges, so they carry AHT's brand, not NSW TAFE's.
+
+  It only sets the page chrome: surfaces, text, buttons, feedback and fonts. The circuit and
+  quantity colours (wires, R / C / D / Q, current, voltage…) are not set here: they come from
+  assets/quiz-common.css, light and dark, exactly as on the student site.
+
+  The brand itself (palette, logo, type rules, contrast checks) is documented in the
+  moodle-showcase repo, docs/brand/style-guide.md. Keep the values in step with it.
+*/
+
+:root {
+  /* surfaces and text */
+  --colour-bg: #f6f9fc;
+  --colour-panel: #ffffff;
+  --colour-border: #d8e3ef;
+  --colour-text: #1e293b;
+  --colour-text-strong: #0a2a5c;
+  --colour-label: #475569;
+  --colour-label-rgb: 71, 85, 105;
+  --colour-grid: rgba(4, 67, 168, 0.05);
+
+  /* brand and feedback (all pass WCAG AA as text on white) */
+  --colour-ui-primary: #0443a8;
+  --colour-ui-primary-rgb: 4, 67, 168;
+  --colour-ui-correct: #15803d;
+  --colour-ui-correct-rgb: 21, 128, 61;
+  --colour-ui-wrong: #dc2626;
+  --colour-ui-wrong-rgb: 220, 38, 38;
+  --colour-ui-accent: #0ab9e2;   /* decoration only on light: bars, never text */
+
+  /* type: Atkinson Hyperlegible for anything read closely (I, l and 1 never look alike),
+     Raleway for true headings only (see --font-heading below) */
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+  --font-display: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, sans-serif;
+  --font-heading: 'Raleway', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+
+  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 20px rgba(7, 19, 38, 0.06);
+}
+
+body.dark-theme {
+  --colour-bg: #071326;
+  --colour-panel: #0d1e3a;
+  --colour-border: #1e3a66;
+  --colour-text: #e2e8f0;
+  --colour-text-strong: #ffffff;
+  --colour-label: #94a3b8;
+  --colour-label-rgb: 148, 163, 184;
+  --colour-grid: rgba(213, 241, 251, 0.04);
+
+  --colour-ui-primary: #0ab9e2;
+  --colour-ui-primary-rgb: 10, 185, 226;
+  --colour-ui-correct: #57fd75;
+  --colour-ui-correct-rgb: 87, 253, 117;
+  --colour-ui-wrong: #ff6b6b;
+  --colour-ui-wrong-rgb: 255, 107, 107;
+  --colour-ui-accent: #38bdf8;
+
+  --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* Atkinson runs small: 5% up keeps it the size the layout was drawn for */
+body { font-size: 1.05rem; }
+
+/* headings in Raleway, with full-height numbers (Raleway's default numbers drop below the line) */
+header h1, .summary-title, .working-title, .modal-title, .transfer-title {
+  font-family: var(--font-heading);
+  font-variant-numeric: lining-nums;
+}
+header h1 {
+  color: var(--colour-text-strong);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+header h1::after {   /* a short brand bar under the page title */
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin: .5rem 0 0;   /* the college pages' titles are left-aligned */
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0443a8, #0ab9e2);
+}
+
+/* buttons: pills, normal case */
+.btn, .theme-toggle {
+  border-radius: var(--radius-pill);
+}
+.btn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.theme-toggle { padding: .35rem .9rem; }
+
   </style>
   <script>
 /* GENERATED by tools/build_shapes.py from assets/shapes/*.html — do not edit by hand.
@@ -725,7 +830,7 @@ header p {
 /* ══════════════════════════════════════════════════════════════════════
    inplace-zoom.js — zoom an <svg> diagram where it sits (no pop-up).
 
-   InPlaceZoom.attach(svg, { tapToZoom, wrap, group })
+   InPlaceZoom.attach(svg, { tapToZoom, wrap, group, onChange, barIn, barBefore })
      - −, %, + and reset buttons are added to the svg's parent (top-right).
        Zooms in to 200% and out to 50% (smaller than its panel); +/− step 10%.
      - group: diagrams given the same group name share ONE set of buttons
@@ -736,10 +841,19 @@ header p {
        Ctrl+wheel (a laptop trackpad pinch) zooms at any time.
      - tapToZoom: a plain tap/click zooms 2× around that spot and the next tap
        zooms back out — for diagrams with nothing tappable inside them (the
-       quiz circuit panels). Leave it off for interactive diagrams (the
+       quiz circuit panels). Taps on an element with role="button" (e.g. a
+       meter dial drawn in a quiz figure) are left to the page. Leave it off for interactive diagrams (the
        breadboard simulators), where taps belong to the page.
-     - wrap: put the svg in its own positioned box for the buttons (use when
-       the svg's parent holds other content too).
+     - wrap: put the svg in its own box, with the buttons in a strip ABOVE it
+       rather than over its corner (for drawings whose labels reach the top
+       edge, and when the svg's parent holds other content too).
+     - barIn / barBefore: put the buttons inside barIn (before barBefore) — a
+       toolbar the page already has — instead of on the diagram.
+     - Drags that start on a slider, button, link, other form control or an
+       element with role="button" (e.g. a push button drawn in the svg) are
+       left to it (never pan) — e.g. a range input laid over a drawing.
+     - onChange(scale): called after every zoom/pan/reset (e.g. to re-place
+       pop-ups that are positioned from the drawing).
      - A drag never fires the page's own click handlers (the click that ends
        a pan is swallowed), so panning across tappable holes is safe.
      - Zooming works by narrowing the svg's own viewBox, so lines and text stay
@@ -747,12 +861,13 @@ header p {
        per question), that becomes the new full view and the zoom resets.
        The full view is kept in svg.dataset.baseViewBox (print uses it).
 
-   InPlaceZoom.attachUnit(el)
+   InPlaceZoom.attachUnit(el, { barAbove })
      - Zooms a whole block of the page (several diagrams and whatever sits
        between them) as ONE unit, so the gaps scale with the diagrams. Same
        buttons (top-right of el), drag/wheel/pinch rules and 50%–200% range;
        scales el's contents with a CSS transform and clips to el's box.
-       Taps are left to the page (like tapToZoom off).
+       Taps are left to the page (like tapToZoom off). barAbove: buttons in a
+       strip just above el instead of over its top-right corner.
 
    quiz-engine.js attaches this automatically to every quiz circuit panel
    that used to open the zoom pop-up; other pages include this file and call
@@ -773,6 +888,7 @@ header p {
     st.id = 'inplaceZoomStyle';
     st.textContent = `
 .ipz-controls { position:absolute; right:.5rem; top:.5rem; display:flex; gap:.3rem; z-index:5; }
+.ipz-controls.ipz-row { position:static; justify-content:flex-end; margin:0 0 .3rem; }
 .ipz-controls button {
   width:2rem; height:2rem; padding:0; border-radius:6px; cursor:pointer;
   font:700 1.05rem/1 system-ui, sans-serif;
@@ -832,7 +948,13 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
       + '<button type="button" class="ipz-level" disabled aria-live="polite">100%</button>'
       + '<button type="button" class="ipz-in" title="Zoom in" aria-label="Zoom in">+</button>'
       + '<button type="button" class="ipz-reset" title="Reset zoom" aria-label="Reset zoom">⟲</button>';
-    if (hasBar) host.appendChild(bar);
+    if (hasBar) {
+      if (opts.barIn) {                                                            // a spot the page chose (e.g. a toolbar)
+        bar.style.position = 'static';
+        opts.barIn.insertBefore(bar, opts.barBefore || null);
+      } else if (opts.wrap) { bar.classList.add('ipz-row'); host.insertBefore(bar, svg); }  // own strip above the diagram
+      else host.appendChild(bar);                                                  // over its top-right corner
+    }
     // Keep button clicks away from the panel's own onclick (and from the page).
     bar.addEventListener('click', e => e.stopPropagation());
     bar.addEventListener('pointerdown', e => e.stopPropagation());
@@ -859,6 +981,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
       bReset.disabled = Math.abs(scale - 1) < 0.001;
       bIn.disabled = scale >= MAX - 0.001;
       bLevel.textContent = Math.round(scale * 100) + '%';
+      if (opts.onChange) opts.onChange(scale);
     }
     // Screen point → svg user units (allows for preserveAspectRatio letterboxing).
     function toUser(cx, cy) {
@@ -912,6 +1035,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     let dragged = false, startX = 0, startY = 0, pinch = null;
     svg.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, button, a, label, [role="button"]')) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) { dragged = false; startX = e.clientX; startY = e.clientY; }
       if (pts.size === 2) {
@@ -952,6 +1076,8 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     svg.addEventListener('click', e => {
       if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; return; }
       if (opts.tapToZoom) {
+        // a tappable part drawn in the diagram (role="button") keeps its tap
+        if (e.target.closest && e.target.closest('[role="button"]')) return;
         e.stopPropagation();
         if (Math.abs(scale - 1) >= 0.001) reset(); else zoomAt(e.clientX, e.clientY, TAP_SCALE);
       }
@@ -970,12 +1096,17 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
   }
 
   // ── a whole block as one unit (CSS transform on a stage inside el) ──
-  function attachUnit(el) {
+  function attachUnit(el, opts) {
     if (!el || el._ipz) return el && el._ipz;
+    opts = opts || {};
     injectStyle();
     const stage = document.createElement('div');
     stage.className = 'ipz-stage';
     stage.style.transformOrigin = '0 0';
+    // fill el and be the box absolutely-placed children measure from, zoomed or not
+    // (a transform would otherwise switch their containing block mid-zoom)
+    stage.style.position = 'relative';
+    stage.style.height = '100%';
     while (el.firstChild) stage.appendChild(el.firstChild);
     el.appendChild(stage);
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
@@ -987,7 +1118,8 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
       + '<button type="button" class="ipz-level" disabled aria-live="polite">100%</button>'
       + '<button type="button" class="ipz-in" title="Zoom in" aria-label="Zoom in">+</button>'
       + '<button type="button" class="ipz-reset" title="Reset zoom" aria-label="Reset zoom">⟲</button>';
-    el.appendChild(bar);
+    if (opts.barAbove) { bar.classList.add('ipz-row'); el.parentNode.insertBefore(bar, el); }  // own strip above el
+    else el.appendChild(bar);                                                                  // over el's top-right corner
     bar.addEventListener('click', e => e.stopPropagation());
     bar.addEventListener('pointerdown', e => e.stopPropagation());
     const bOut = bar.querySelector('.ipz-out'), bIn = bar.querySelector('.ipz-in'),
@@ -998,12 +1130,15 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     function clamp() {
       const w = W() * scale, h = H() * scale;
       tx = w <= W() ? (W() - w) / 2 : Math.min(0, Math.max(W() - w, tx));
-      ty = h <= H() ? (H() - h) / 2 : Math.min(0, Math.max(H() - h, ty));
+      ty = h <= H() ? 0 : Math.min(0, Math.max(H() - h, ty));          // zoomed out: stay at the top
     }
     function apply() {
       clamp();
       const one = Math.abs(scale - 1) < 0.001;
       stage.style.transform = one ? '' : `translate(${tx}px, ${ty}px) scale(${scale})`;
+      // zoomed out: give back the space the shrunk block no longer fills, so the page below moves up
+      // (a negative margin changes layout where the transform doesn't; a fixed-height el just ignores it)
+      stage.style.marginBottom = scale < 1 ? `${-H() * (1 - scale)}px` : '';
       const zoomed = scale > 1.001;
       stage.classList.toggle('ipz-zoomed', zoomed);
       stage.style.touchAction = zoomed ? 'none' : 'pan-x pan-y';
@@ -1043,6 +1178,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
     let dragged = false, sx = 0, sy = 0, pinch = null;
     stage.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, button, a, label, [role="button"]')) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) { dragged = false; sx = e.clientX; sy = e.clientY; }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: scale }; dragged = true; }
@@ -1342,7 +1478,7 @@ svg.ipz-panning, .ipz-stage.ipz-panning { cursor:grabbing !important; }
 // The preference is the same localStorage key the hand-made college pages used.
 function toggleTheme() {
   const isDark = document.body.classList.toggle('dark-theme');
-  localStorage.setItem('tafe-quiz-theme', isDark ? 'dark' : 'light');
+  localStorage.setItem('showcase-quiz-theme', isDark ? 'dark' : 'light');
   updateThemeToggleUI(isDark);
 }
 
@@ -1356,7 +1492,7 @@ function updateThemeToggleUI(isDark) {
 }
 
 (function initTheme() {
-  const isDark = localStorage.getItem('tafe-quiz-theme') === 'dark';
+  const isDark = localStorage.getItem('showcase-quiz-theme') === 'dark';
   document.body.classList.toggle('dark-theme', isDark);
   updateThemeToggleUI(isDark);
 })();
