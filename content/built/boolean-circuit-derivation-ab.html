@@ -2160,6 +2160,12 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
 @media (min-width: 900px) {
   .quiz-wrap { display: grid; grid-template-columns: minmax(340px, 52%) 1fr; gap: 1.2rem; align-items: start; }
   .circuit-col { order: 0; position: sticky; top: 1.5rem; }
+  /* A tall circuit filling the column width would run off the bottom of the
+     screen; cap its height so it shrinks (centred, still sharp) to fit. The
+     16rem leaves room for the page header above the panel (crumb, title,
+     subtitle — about 230px down to the drawing), so the whole circuit shows
+     on first load without scrolling or browser zoom. */
+  .circuit-col .circuit-panel svg { max-height: calc(100vh - 16rem); }
   .questions-col { order: 0; min-width: 0; }
   .questions-col .card { padding: 1rem 1.1rem; }
   .questions-col .option-btn { padding: .5rem .7rem; font-size: .76rem; }
