@@ -2554,81 +2554,39 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
     .model-note { max-width: 760px; margin: .8rem auto 0; font-size: .75rem; line-height: 1.5; color: var(--colour-label); text-align: center; }
   
 /*
-  NSW TAFE college theme — the single source for the self-contained teacher pages
-  (cert_iii/UEEEC0069/college/*_college.html). tools/build_college.py inlines this into
-  each generated page, so a college page is the student page's own markup and script
-  with this stylesheet instead of assets/quiz-common.css.
+  College base stylesheet: the layout every self-contained college page shares, whatever its brand.
+  tools/build_college.py inlines it into each generated page, followed by one theme-<name>.css
+  (picked with --theme; the list is THEMES in build_college.py).
 
-  It was lifted from the hand-made college pages (TAFE colour palette, Public Sans,
-  .main-wrap / .card-top-bar layout, light and dark themes, print rules) and then
-  extended with rules for the classes the shared engines draw with, so the college
-  pages no longer need a hand-made copy of the waveform code. To change how the
-  college pages look, edit this file and rebuild.
+  This file holds no brand: no palette, fonts, radii or shadows. Those come from the theme, which
+  must set every brand variable, light and dark. What is here: the .main-wrap / .card-top-bar
+  layout, the light/dark switch (body.dark-theme), print rules, the styles for the classes the
+  shared engines draw with, and the few circuit colours the engines use that quiz-common.css
+  does not define.
+
+  It was lifted from the hand-made college pages and extended so they no longer need a hand-made
+  copy of the waveform code. To change the layout of every college page, edit this file and rebuild.
 */
 
 :root {
-  --colour-bg: #f8f9fa;
-  --colour-panel: #ffffff;
-  --colour-border: #d0d5dd;
-  --colour-text: #1d2939;
-  --colour-text-strong: #002664;
-  --colour-label: #475467;
-  --colour-label-rgb: 71, 84, 103;
-  --colour-grid: rgba(0, 38, 100, 0.04);
-
-  --colour-ui-primary: #002664;
-  --colour-ui-primary-rgb: 0, 38, 100;
-  --colour-ui-correct: #087443;
-  --colour-ui-correct-rgb: 8, 116, 67;
-  --colour-ui-wrong: #d92d20;
-  --colour-ui-wrong-rgb: 217, 45, 32;
-
+  /* circuit colours used by the waveform and simulator engines (not brand) */
   --colour-input-a: #4338ca;
   --colour-input-b: #0f766e;
   --colour-output-z: #0284c7;
-
   --colour-dff: #0d80c3;
   --colour-jfet: #7e22ce;
   --colour-bjt: #b45309;
   --colour-switch: #0369a1;
-
-  --font-body: 'Public Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Public Sans', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Public Sans', system-ui, -apple-system, sans-serif;   /* quiz-common.css titles */
-  --font-mono: 'Share Tech Mono', monospace, sans-serif;
-
-  --radius-lg: 6px;
-  --radius-sm: 4px;
-  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 body.dark-theme {
-  --colour-bg: #121824;
-  --colour-panel: #1a2232;
-  --colour-border: #2e3c54;
-  --colour-text: #e2e8f0;
-  --colour-text-strong: #ffffff;
-  --colour-label: #94a3b8;
-  --colour-label-rgb: 148, 163, 184;
-  --colour-grid: rgba(255, 255, 255, 0.03);
-
-  --colour-ui-primary: #38bdf8;
-  --colour-ui-primary-rgb: 56, 189, 248;
-  --colour-ui-correct: #34d399;
-  --colour-ui-correct-rgb: 52, 211, 153;
-  --colour-ui-wrong: #f87171;
-  --colour-ui-wrong-rgb: 248, 113, 113;
-
   --colour-input-a: #818cf8;
   --colour-input-b: #2dd4bf;
   --colour-output-z: #38bdf8;
-
   --colour-dff: #54c0ff;
   --colour-jfet: #c084fc;
   --colour-bjt: #ffb454;
   --colour-switch: #38bdf8;
-
-  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 * {
@@ -2668,7 +2626,7 @@ header h1 {
   text-transform: none;
 }
 
-header h1::after { content: none; }   /* quiz-common.css draws the AHT brand bar here; not on TAFE pages */
+header h1::after { content: none; }   /* quiz-common.css draws a brand bar here; a theme may put its own back */
 
 header p {
   margin-top: .4rem;
@@ -3129,9 +3087,9 @@ body {
 }
 
 /*
-  AHT showcase theme: laid over tools/college/theme.css by
+  AHT showcase theme: laid over tools/college/base.css by
       python3 tools/build_college.py PAGE.html --theme showcase
-  for the pages shown to other colleges, so they carry AHT's brand, not NSW TAFE's.
+  for the pages shown to other colleges, so they carry the AHT brand.
 
   It only sets the page chrome: surfaces, text, buttons, feedback and fonts. The circuit and
   quantity colours (wires, R / C / D / Q, current, voltage…) are not set here: they come from
@@ -3229,16 +3187,6 @@ header h1::after {   /* a short brand bar under the page title */
   font-weight: 700;
 }
 .theme-toggle { padding: .35rem .9rem; }
-
-/* Circuit panels — the site's see-through background with matching component
-   fills (quiz-common.css: --circuit-tint, --circuit-opacity). College pages
-   switch light/dark on body, not :root, so the derived colours are worked out
-   again here; at :root they would mix the dark tint with the light page. */
-body {
-  --colour-circuit-bg: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), transparent);
-  --colour-circuit-fill: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), var(--colour-bg));
-  --colour-component-fill: var(--colour-panel);   /* shapes outside a circuit panel */
-}
 
   </style>
   <script>
