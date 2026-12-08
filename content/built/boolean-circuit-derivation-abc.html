@@ -25,6 +25,11 @@
     /* ---- surfaces & text ---- */
     --colour-bg: #071326;
     --colour-panel: #0d1e3a;
+    /* ---- circuit panel (see .circuit-panel below) ----
+       Tint + opacity of the circuit background; the page grid shows
+       through it. Change these two values to restyle every circuit. */
+    --circuit-tint: rgb(31 46 65);
+    --circuit-opacity: 45%;
     --colour-border: #1e3a66;
     --colour-text: #e2e8f0;
     --colour-text-strong: #ffffff;
@@ -170,6 +175,8 @@
 /* ── Light theme ("Clean") — AHT brand chrome; circuit colours are the
    site's own darker set for white backgrounds. ── */
 body:not(.dark-theme) {
+    --circuit-tint: #e6edeb;
+    --circuit-opacity: 45%;
     --colour-highlight: rgba(255, 235, 59, 0.40);
     --colour-resistor-combo1: #a606a0;
     --colour-resistor-combo2: #a68b00;
@@ -375,8 +382,22 @@ header p {
     box-shadow: var(--shadow-card);
 }
 
+:root {
+    /* Derived — no need to edit. The see-through panel background, and the
+       solid colour it actually shows as over the page background (so a
+       component filled with it blends in but still hides the grid and the
+       wires behind it). color-mix does the blend, so these stay matched
+       whatever the tint, opacity or page background. */
+    --colour-circuit-bg: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), transparent);
+    --colour-circuit-fill: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), var(--colour-bg));
+    /* Component bodies (resistors, transistors, gates…) use this. Outside a
+       circuit panel it stays the card colour, as before. */
+    --colour-component-fill: var(--colour-panel);
+}
+
 .circuit-panel {
-    background: rgba(var(--colour-label-rgb), .08);
+    background: var(--colour-circuit-bg);
+    --colour-component-fill: var(--colour-circuit-fill);
     border: 1px solid var(--colour-border);
     border-radius: var(--radius-lg);
     padding: .8rem;
@@ -384,10 +405,14 @@ header p {
     cursor: zoom-in;
 }
 
-/* Light mode's rgba-tinted panel reads as a muddy grey box against the
-   diagram fill — swap it for a crisp, purpose-built off-white instead. */
+/* A circuit panel sitting inside a card shows the card behind it, not the
+   page, so its components blend against the card colour instead. */
+.card .circuit-panel {
+    --colour-component-fill: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), var(--colour-panel));
+}
+
+/* Light mode keeps its softer panel border. */
 body:not(.dark-theme) .circuit-panel {
-    background: #f8fafc;
     border-color: #e2e8f0;
 }
 
@@ -2303,6 +2328,7 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
   :root {
     --colour-bg: #ffffff;
     --colour-panel: #ffffff;
+    --circuit-opacity: 0%;   /* plain white circuits on paper */
     --colour-text: #000000;
     --colour-text-strong: #000000;
     --colour-border: #999999;
@@ -2658,7 +2684,7 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
        on top of a wire, and a see-through fill let the wire visually cross
        right through the text sitting on top of it. An opaque panel-
        coloured patch cleanly masks the wire behind the label. */
-    .circuit-slot-box { fill: var(--colour-panel); stroke: var(--colour-ui-primary); stroke-width: 1.5px; stroke-dasharray: 4,3; cursor: pointer; }
+    .circuit-slot-box { fill: var(--colour-component-fill); stroke: var(--colour-ui-primary); stroke-width: 1.5px; stroke-dasharray: 4,3; cursor: pointer; }
     .circuit-slot-box.filled { stroke-dasharray: none; }
     /* Fill stays the same opaque --colour-panel for .correct/.wrong too —
        a translucent tint let the wire underneath show straight through
@@ -2673,7 +2699,7 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
     .circuit-slot-box.correct, .circuit-slot-box.wrong { cursor: default; }
     /* Same idea as .circuit-slot-box, just sized for a full expression
        instead of a single letter. */
-    .circuit-answer-box { fill: var(--colour-panel); stroke: var(--colour-ui-primary); stroke-width: 2px; stroke-dasharray: 6,4; cursor: pointer; }
+    .circuit-answer-box { fill: var(--colour-component-fill); stroke: var(--colour-ui-primary); stroke-width: 2px; stroke-dasharray: 6,4; cursor: pointer; }
     .circuit-answer-box.filled { stroke-dasharray: none; }
     .circuit-answer-box.correct { stroke: var(--colour-ui-correct); }
     .circuit-answer-box.wrong { stroke: #ff3d66; }
@@ -3295,6 +3321,11 @@ header p {
   #printWorksheet .print-wave-row svg { width: 100%; height: auto; background: none; border: 1px solid #999; }
 }
 
+/* Component bodies (resistors, transistors, gates…) — shared shapes fill with
+   this. College pages keep a plain card-coloured fill (no see-through circuit
+   panel), so it simply follows --colour-panel in either theme. */
+:root { --colour-component-fill: var(--colour-panel); }
+
 /*
   AHT showcase theme: laid over tools/college/theme.css by
       python3 tools/build_college.py PAGE.html --theme showcase
@@ -3397,6 +3428,16 @@ header h1::after {   /* a short brand bar under the page title */
 }
 .theme-toggle { padding: .35rem .9rem; }
 
+/* Circuit panels — the site's see-through background with matching component
+   fills (quiz-common.css: --circuit-tint, --circuit-opacity). College pages
+   switch light/dark on body, not :root, so the derived colours are worked out
+   again here; at :root they would mix the dark tint with the light page. */
+body {
+  --colour-circuit-bg: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), transparent);
+  --colour-circuit-fill: color-mix(in srgb, var(--circuit-tint) var(--circuit-opacity), var(--colour-bg));
+  --colour-component-fill: var(--colour-panel);   /* shapes outside a circuit panel */
+}
+
   </style>
   <script>
 /* GENERATED by tools/build_shapes.py from assets/shapes/*.html — do not edit by hand.
@@ -3423,7 +3464,7 @@ header h1::after {   /* a short brand bar under the page title */
 */
 (function () {
   var SETS = {
-    "logic-gates": "<filter id=\"glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"2\" result=\"b\" />\n      <feMerge><feMergeNode in=\"b\" /><feMergeNode in=\"SourceGraphic\" /></feMerge>\n    </filter>\n    <g id=\"gate-lead-in2\">\n      <line x1=\"-24\" y1=\"-8\" x2=\"-8\" y2=\"-8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"-24\" y1=\"8\" x2=\"-8\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in1\">\n      <line x1=\"-24\" y1=\"0\" x2=\"-8\" y2=\"0\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in2-or\">\n      <line x1=\"-24\" y1=\"-8\" x2=\"-4.6\" y2=\"-8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"-24\" y1=\"8\" x2=\"-4.6\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in2-xor\">\n      <line x1=\"-24\" y1=\"-8\" x2=\"-9.9\" y2=\"-8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"-24\" y1=\"8\" x2=\"-9.9\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-out\">\n      <line x1=\"24\" y1=\"0\" x2=\"44\" y2=\"0\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-out-inv\">\n      <circle cx=\"28\" cy=\"0\" r=\"4\" fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <line x1=\"32\" y1=\"0\" x2=\"44\" y2=\"0\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <path id=\"gate-and-body\" d=\"M -8,-16 L 8,-16 A 16,16 0 0 1 8,16 L -8,16 Z\"\n      fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <path id=\"gate-or-body\" d=\"M -8,-16 Q 8,-16 24,0 Q 8,16 -8,16 Q 1,0 -8,-16 Z\"\n      fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <path id=\"gate-xor-extra\" d=\"M -14,-16 Q -3,0 -14,16\"\n      fill=\"none\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    <path id=\"gate-tri-body\" d=\"M -8,-16 L -8,16 L 24,0 Z\"\n      fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <rect id=\"gate-rect-body\" x=\"-8\" y=\"-16\" width=\"32\" height=\"32\"\n      fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <g id=\"gate-and-trad\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-and-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nand-trad\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-and-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-and-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"15\" fill=\"var(--colour-bjt)\">&amp;</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nand-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"15\" fill=\"var(--colour-bjt)\">&amp;</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-or-trad\"><use href=\"#gate-lead-in2-or\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nor-trad\"><use href=\"#gate-lead-in2-or\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-or-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">&#8805;1</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nor-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">&#8805;1</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-xor-trad\"><use href=\"#gate-lead-in2-xor\" /><use href=\"#gate-xor-extra\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-xnor-trad\"><use href=\"#gate-lead-in2-xor\" /><use href=\"#gate-xor-extra\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-xor-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">=1</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-xnor-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">=1</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-buffer-trad\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-tri-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-not-trad\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-tri-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-buffer-iec\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-13\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-size=\"12\" fill=\"var(--colour-bjt)\">1</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-not-iec\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"15\" fill=\"var(--colour-bjt)\">1</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-lead-in2-lg\">\n    <line x1=\"0\" y1=\"8\" x2=\"16\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    <line x1=\"0\" y1=\"24\" x2=\"16\" y2=\"24\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in2-or-lg\">\n    <line x1=\"0\" y1=\"8\" x2=\"19.4\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    <line x1=\"0\" y1=\"24\" x2=\"19.4\" y2=\"24\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-out-inv-lg\">\n    <circle cx=\"52\" cy=\"16\" r=\"4\" fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\"\n    filter=\"url(#glow)\" />\n    <line x1=\"56\" y1=\"16\" x2=\"68\" y2=\"16\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <path id=\"gate-and-body-lg\" d=\"M 16,0 L 32,0 A 16,16 0 0 1 32,32 L 16,32 Z\" fill=\"var(--colour-panel)\" stroke=\"var(--colour-bjt)\"\n    stroke-width=\"2\" filter=\"url(#glow)\" />\n    <path id=\"gate-or-body-lg\" d=\"M 16,0 Q 32,0 48,16 Q 32,32 16,32 Q 25,16 16,0 Z\" fill=\"var(--colour-panel)\"\n    stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <g id=\"gate-nand-trad-lg\"><use href=\"#gate-lead-in2-lg\" /><use href=\"#gate-and-body-lg\" /><use href=\"#gate-lead-out-inv-lg\" /></g>\n    <g id=\"gate-nor-trad-lg\"><use href=\"#gate-lead-in2-or-lg\" /><use href=\"#gate-or-body-lg\" /><use href=\"#gate-lead-out-inv-lg\" /></g>"
+    "logic-gates": "<filter id=\"glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"2\" result=\"b\" />\n      <feMerge><feMergeNode in=\"b\" /><feMergeNode in=\"SourceGraphic\" /></feMerge>\n    </filter>\n    <g id=\"gate-lead-in2\">\n      <line x1=\"-24\" y1=\"-8\" x2=\"-8\" y2=\"-8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"-24\" y1=\"8\" x2=\"-8\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in1\">\n      <line x1=\"-24\" y1=\"0\" x2=\"-8\" y2=\"0\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in2-or\">\n      <line x1=\"-24\" y1=\"-8\" x2=\"-4.6\" y2=\"-8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"-24\" y1=\"8\" x2=\"-4.6\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in2-xor\">\n      <line x1=\"-24\" y1=\"-8\" x2=\"-9.9\" y2=\"-8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n      <line x1=\"-24\" y1=\"8\" x2=\"-9.9\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-out\">\n      <line x1=\"24\" y1=\"0\" x2=\"44\" y2=\"0\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-out-inv\">\n      <circle cx=\"28\" cy=\"0\" r=\"4\" fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n      <line x1=\"32\" y1=\"0\" x2=\"44\" y2=\"0\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <path id=\"gate-and-body\" d=\"M -8,-16 L 8,-16 A 16,16 0 0 1 8,16 L -8,16 Z\"\n      fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <path id=\"gate-or-body\" d=\"M -8,-16 Q 8,-16 24,0 Q 8,16 -8,16 Q 1,0 -8,-16 Z\"\n      fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <path id=\"gate-xor-extra\" d=\"M -14,-16 Q -3,0 -14,16\"\n      fill=\"none\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    <path id=\"gate-tri-body\" d=\"M -8,-16 L -8,16 L 24,0 Z\"\n      fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <rect id=\"gate-rect-body\" x=\"-8\" y=\"-16\" width=\"32\" height=\"32\"\n      fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <g id=\"gate-and-trad\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-and-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nand-trad\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-and-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-and-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"15\" fill=\"var(--colour-bjt)\">&amp;</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nand-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"15\" fill=\"var(--colour-bjt)\">&amp;</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-or-trad\"><use href=\"#gate-lead-in2-or\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nor-trad\"><use href=\"#gate-lead-in2-or\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-or-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">&#8805;1</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-nor-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">&#8805;1</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-xor-trad\"><use href=\"#gate-lead-in2-xor\" /><use href=\"#gate-xor-extra\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-xnor-trad\"><use href=\"#gate-lead-in2-xor\" /><use href=\"#gate-xor-extra\" /><use href=\"#gate-or-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-xor-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">=1</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-xnor-iec\"><use href=\"#gate-lead-in2\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"14\" fill=\"var(--colour-bjt)\">=1</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-buffer-trad\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-tri-body\" /><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-not-trad\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-tri-body\" /><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-buffer-iec\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-13\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-size=\"12\" fill=\"var(--colour-bjt)\">1</text><use href=\"#gate-lead-out\" /></g>\n    <g id=\"gate-not-iec\"><use href=\"#gate-lead-in1\" /><use href=\"#gate-rect-body\" /><text x=\"8\" y=\"-12\" text-anchor=\"middle\" dominant-baseline=\"hanging\" font-family=\"'Share Tech Mono', monospace\" font-size=\"15\" fill=\"var(--colour-bjt)\">1</text><use href=\"#gate-lead-out-inv\" /></g>\n    <g id=\"gate-lead-in2-lg\">\n    <line x1=\"0\" y1=\"8\" x2=\"16\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    <line x1=\"0\" y1=\"24\" x2=\"16\" y2=\"24\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-in2-or-lg\">\n    <line x1=\"0\" y1=\"8\" x2=\"19.4\" y2=\"8\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    <line x1=\"0\" y1=\"24\" x2=\"19.4\" y2=\"24\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <g id=\"gate-lead-out-inv-lg\">\n    <circle cx=\"52\" cy=\"16\" r=\"4\" fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\"\n    filter=\"url(#glow)\" />\n    <line x1=\"56\" y1=\"16\" x2=\"68\" y2=\"16\" stroke=\"var(--colour-bjt)\" stroke-width=\"2\" />\n    </g>\n    <path id=\"gate-and-body-lg\" d=\"M 16,0 L 32,0 A 16,16 0 0 1 32,32 L 16,32 Z\" fill=\"var(--colour-component-fill)\" stroke=\"var(--colour-bjt)\"\n    stroke-width=\"2\" filter=\"url(#glow)\" />\n    <path id=\"gate-or-body-lg\" d=\"M 16,0 Q 32,0 48,16 Q 32,32 16,32 Q 25,16 16,0 Z\" fill=\"var(--colour-component-fill)\"\n    stroke=\"var(--colour-bjt)\" stroke-width=\"2\" filter=\"url(#glow)\" />\n    <g id=\"gate-nand-trad-lg\"><use href=\"#gate-lead-in2-lg\" /><use href=\"#gate-and-body-lg\" /><use href=\"#gate-lead-out-inv-lg\" /></g>\n    <g id=\"gate-nor-trad-lg\"><use href=\"#gate-lead-in2-or-lg\" /><use href=\"#gate-or-body-lg\" /><use href=\"#gate-lead-out-inv-lg\" /></g>"
   };
 
   var HOST_ID = "shapes-js-defs";
