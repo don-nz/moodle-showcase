@@ -101,6 +101,6 @@ The numbers are contrast ratios. WCAG AA needs 4.5 for body text and 3 for large
 
 ## 7. Where it gets applied
 
-1. **Quiz and simulator pages.** Add this as a second theme in the content repo, alongside `tools/college/theme.css`, and let `build_college.py` pick the theme with a flag. The TAFE look stays available for Don's own course.
+1. **Quiz and simulator pages.** Done: `tools/college/theme-showcase.css` in the content repo, laid over the brand-free layout `tools/college/base.css`; `build_college.py --theme showcase` picks it. The TAFE look (`theme-tafe.css`) stays the default for Don's own course.
 2. **Moodle.** Set the Boost theme's brand colour to `#0443a8`, upload the logo, and add a few lines of SCSS for fonts and the header gradient.
 3. **Tool pages** (home page, picker, launch info). Use the same CSS file.
