@@ -70,6 +70,55 @@
       "topic": "Digital Electronics: Boolean Algebra",
       "graded": false,
       "source": "cert_iii/UEEEC0069/term-1/exercises/logic-gates/digital_logic_fault_finding_simulator.html"
+    },
+    {
+      "id": "bjt-knowledge-basics",
+      "title": "BJT: Knowledge Basics",
+      "topic": "Transistors: BJT",
+      "graded": true,
+      "source": "cert_iii/UEEEC0066/term-1/bjt/basics/bjt_knowledge_basics.html"
+    },
+    {
+      "id": "bjt-voltage-divider",
+      "title": "BJT Voltage Divider Bias: DC Analysis",
+      "topic": "Transistors: BJT",
+      "graded": true,
+      "source": "cert_iii/UEEEC0066/term-1/bjt/biasing_circuits/bjt_npn_voltage_divider.html"
+    },
+    {
+      "id": "bjt-fault-current-flow-sim",
+      "title": "BJT Internal Fault: Current Flow Simulator",
+      "topic": "Transistors: BJT",
+      "graded": false,
+      "source": "cert_iii/UEEEC0066/resources/bjt_fault_current_flow.html"
+    },
+    {
+      "id": "jfet-knowledge-basics",
+      "title": "JFET: Knowledge Basics",
+      "topic": "Transistors: JFET",
+      "graded": true,
+      "source": "cert_iii/UEEEC0066/term-1/jfet/basics/jfet_knowledge_basics.html"
+    },
+    {
+      "id": "jfet-internal-fault",
+      "title": "JFET Self-Bias: Internal Fault Finding",
+      "topic": "Transistors: JFET",
+      "graded": true,
+      "source": "cert_iii/UEEEC0066/term-1/jfet/fault_finding/jfet_fault_interactive_internal.html"
+    },
+    {
+      "id": "mosfet-knowledge-basics",
+      "title": "MOSFET: Knowledge Basics",
+      "topic": "Transistors: MOSFET",
+      "graded": true,
+      "source": "cert_iii/UEEEC0066/term-1/mosfet/basics/mosfet_knowledge_basics.html"
+    },
+    {
+      "id": "mosfet-self-bias",
+      "title": "MOSFET Self-Bias: Common Source",
+      "topic": "Transistors: MOSFET",
+      "graded": true,
+      "source": "cert_iii/UEEEC0066/term-1/mosfet/biasing_circuits/mosfet_self_bias.html"
     }
   ]
 }
