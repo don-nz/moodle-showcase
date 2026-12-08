@@ -5,6 +5,12 @@
 set -euo pipefail
 HOST="${1:?Usage: deploy/deploy.sh <host>  (e.g. aht-tools)}"
 cd "$(dirname "$0")/.."
+# The server keeps a copy of this repo in ~/quiz-tool-src (without .git). Running from there would
+# redeploy the server's own old copy, so only a real checkout may deploy.
+if [ ! -d .git ]; then
+  echo "deploy.sh: run this on the laptop, in the moodle-showcase checkout, not on the server." >&2
+  exit 1
+fi
 
 rsync -a --delete --exclude .venv --exclude .git --exclude instance --exclude __pycache__ \
   --exclude .pytest_cache ./ "$HOST:quiz-tool-src/"
