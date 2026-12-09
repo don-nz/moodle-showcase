@@ -444,7 +444,7 @@ header p {
 }
 
 .btn {
-  padding: .6rem 0;
+  padding: .6rem .9rem;
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: .78rem;
@@ -455,7 +455,9 @@ header p {
   transition: all .15s;
   border: 1px solid;
   flex: 1;
-  min-width: 105px;
+  /* Never narrower than the label: a fixed 105px floor let a long label ("Print Worksheet")
+     spill out of its button on a phone, where Moodle's frame is narrow. */
+  min-width: max-content;
   text-align: center;
 }
 
