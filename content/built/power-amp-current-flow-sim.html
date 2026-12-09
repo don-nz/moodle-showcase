@@ -2517,7 +2517,7 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
     .state-caption b { color: var(--colour-ui-primary); }
 
     /* readings table */
-    .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; margin: 1rem auto 0; max-width: 760px; }
+    .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: .8rem; margin: 1rem auto 0; max-width: 760px; }
     .readings table { width: 100%; border-collapse: collapse; font-family: 'Share Tech Mono', monospace; font-size: .8rem; }
     .readings caption { font-family: var(--font-mono, 'Share Tech Mono', monospace); font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; color: var(--colour-label); text-align: left; padding-bottom: .3rem; }
     .readings td { padding: .2rem .35rem; border-bottom: 1px solid var(--colour-border); }
@@ -2525,6 +2525,9 @@ body:not(.dark-theme) .theme-toggle-state-moon { display: inline-flex; }
     .readings td.chg { width: 5.5em; text-align: left; white-space: nowrap; font-size: .75rem; }
     .readings .vrow td.val { color: var(--colour-voltage-label); }
     .readings .irow td.val { color: var(--colour-current); }
+    /* AC values with two parts ("… peak · … p-p") may wrap at the " · " on a narrow phone; each part stays whole. */
+    #acTable td.val { white-space: normal; }
+    .readings .nw { white-space: nowrap; }
     .chg.up { color: var(--colour-ghost-up); }
     .chg.down { color: var(--colour-ghost-down); }
 
@@ -4689,7 +4692,7 @@ function updateThemeToggleUI(isDark) {
         ['Transistor gain A<sub>v</sub> = v<sub>e</sub> ÷ v<sub>b</sub> (while conducting)', `Q1 ${fAv(transistorAv('Q1'))} · Q2 ${fAv(transistorAv('Q2'))}`],
         ['741 output current', `${fI(st.iopN)} to ${fI(st.iopP)}`],
       ];
-      document.getElementById('acTable').innerHTML = rows.map(([a, b]) => `<tr class="vrow"><td>${a}</td><td class="val">${b}</td></tr>`).join('');
+      document.getElementById('acTable').innerHTML = rows.map(([a, b]) => `<tr class="vrow"><td>${a}</td><td class="val">${String(b).split(' · ').map(p => `<span class="nw">${p}</span>`).join(' · ')}</td></tr>`).join('');
     }
     function acCaption(st) {
       const s1 = sw.sw1, s2 = sw.sw2;
