@@ -4,3 +4,5 @@ __pycache__/
 # database, private key and session secret: never commit
 instance/
 *.env
+# SCORM zips from scripts/build_scorm.py: rebuilt when needed
+dist/
